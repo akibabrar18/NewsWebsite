@@ -411,11 +411,9 @@ export function Header({
         </div>
       </nav>
 
-      </header>
-
-      {/* Breaking News Ticker (scrolls cleanly beneath the sticky header) */}
+      {/* Breaking News Ticker (sticks with header at top on scroll) */}
       {breakingArticles.length > 0 && (
-        <div className="border-b border-[var(--tt-border)] bg-[var(--tt-surface-muted)] text-[var(--tt-text)]">
+        <div className="border-t border-[var(--tt-border)] bg-[var(--tt-surface-muted)] text-[var(--tt-text)]">
           <div className="mx-auto flex max-w-7xl items-center overflow-hidden">
             <div className="z-10 flex shrink-0 items-center gap-1.5 bg-[#D62027] px-3 py-2 text-xs font-bold uppercase tracking-wider text-white sm:px-4">
               <Radio className="h-3.5 w-3.5" />
@@ -439,6 +437,7 @@ export function Header({
           </div>
         </div>
       )}
+      </header>
 
       {/* Mobile Slide-Out Menu */}
       {mobileMenuOpen && (
