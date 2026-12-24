@@ -2,10 +2,14 @@ import { createClient as createSupabaseJsClient } from '@supabase/supabase-js';
 import { unstable_cache } from 'next/cache';
 import { getSupabaseConfig, isSupabaseConfigured } from '@/lib/supabase/config';
 import { localizeArticle } from '@/lib/i18n';
-import type { ArticleWithCategory, Category, LanguageFilter } from '@/types/news';
+import type {
+  Ad,
+  AdPlacement,
+  ArticleWithCategory,
+  Category,
+  LanguageFilter,
+} from '@/types/news';
 
-// Use `*` so bilingual columns (title_bn/title_en/etc.) are automatically read
-// once the migration runs, while remaining 100% backwards-compatible before it.
 const ARTICLE_SELECT = `
   *,
   category:categories(*)
@@ -28,6 +32,8 @@ function stripContentForList(article: ArticleWithCategory): ArticleWithCategory 
   };
 }
 
+export type AdsByPlacement = Partial<Record<AdPlacement, Ad>>;
+
 export interface HomePageData {
   configured: boolean;
   categories: Category[];
@@ -41,6 +47,46 @@ export interface HomePageData {
     category: Category;
     articles: ArticleWithCategory[];
   }>;
+  ads: AdsByPlacement;
+}
+
+const fetchActiveAdsCached = unstable_cache(
+  async (): Promise<AdsByPlacement> => {
+    const supabase = createPublicClient();
+    if (!supabase) return {};
+
+    try {
+      const { data, error } = await supabase
+        .from('ads')
+        .select('*')
+        .eq('is_active', true)
+        .order('priority', { ascending: false })
+        .order('created_at', { ascending: false });
+
+      if (error || !data) return {};
+
+      const now = Date.now();
+      const map: AdsByPlacement = {};
+      for (const ad of data as Ad[]) {
+        if (ad.starts_at && new Date(ad.starts_at).getTime() > now) continue;
+        if (ad.ends_at && new Date(ad.ends_at).getTime() < now) continue;
+        if (!map[ad.placement]) {
+          map[ad.placement] = ad;
+        }
+      }
+      return map;
+    } catch {
+      // Gracefully return empty if public.ads migration hasn't been executed yet
+      return {};
+    }
+  },
+  ['public-active-ads'],
+  { revalidate: 60 }
+);
+
+export async function getActiveAds(): Promise<AdsByPlacement> {
+  if (!isSupabaseConfigured()) return {};
+  return fetchActiveAdsCached();
 }
 
 const fetchCategoriesCached = unstable_cache(
@@ -87,7 +133,7 @@ const fetchRawHomeDataCached = unstable_cache(
           .select(ARTICLE_SELECT)
           .eq('status', 'published')
           .order('published_at', { ascending: false })
-          .limit(32),
+          .limit(36),
         supabase
           .from('articles')
           .select(ARTICLE_SELECT)
@@ -128,10 +174,11 @@ export async function getHomePageData(lang: LanguageFilter): Promise<HomePageDat
       mostReadArticles: [],
       multimediaArticles: [],
       categorySections: [],
+      ads: {},
     };
   }
 
-  const raw = await fetchRawHomeDataCached();
+  const [raw, ads] = await Promise.all([fetchRawHomeDataCached(), getActiveAds()]);
   if (!raw) {
     return {
       configured: false,
@@ -143,6 +190,7 @@ export async function getHomePageData(lang: LanguageFilter): Promise<HomePageDat
       mostReadArticles: [],
       multimediaArticles: [],
       categorySections: [],
+      ads: {},
     };
   }
 
@@ -167,12 +215,12 @@ export async function getHomePageData(lang: LanguageFilter): Promise<HomePageDat
   const sectionOrder = [
     'national',
     'politics',
+    'country',
     'economy',
     'international',
     'sports',
     'entertainment',
     'tech',
-    'country',
     'education',
     'opinion',
   ];
@@ -189,7 +237,7 @@ export async function getHomePageData(lang: LanguageFilter): Promise<HomePageDat
   const categorySections = orderedCategories
     .map((cat) => ({
       category: cat,
-      articles: allLatest.filter((a) => a.category_id === cat.id).slice(0, 4),
+      articles: allLatest.filter((a) => a.category_id === cat.id).slice(0, 5),
     }))
     .filter((section) => section.articles.length > 0);
 
@@ -203,6 +251,7 @@ export async function getHomePageData(lang: LanguageFilter): Promise<HomePageDat
     mostReadArticles,
     multimediaArticles,
     categorySections,
+    ads,
   };
 }
 
@@ -300,6 +349,46 @@ export async function getLatestArticles(
   if (!isSupabaseConfigured()) return [];
   const items = await fetchLatestArticlesCached(limit);
   return items.map((a) => stripContentForList(localizeArticle(a, lang)));
+}
+
+const fetchLatestPaginatedCached = unstable_cache(
+  async (
+    page: number,
+    pageSize: number
+  ): Promise<{ articles: ArticleWithCategory[]; total: number }> => {
+    const supabase = createPublicClient();
+    if (!supabase) return { articles: [], total: 0 };
+
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    const { data, count } = await supabase
+      .from('articles')
+      .select(ARTICLE_SELECT, { count: 'exact' })
+      .eq('status', 'published')
+      .order('published_at', { ascending: false })
+      .range(from, to);
+
+    return {
+      articles: ((data as unknown) as ArticleWithCategory[]) ?? [],
+      total: count ?? 0,
+    };
+  },
+  ['public-latest-paginated-unified'],
+  { revalidate: 60 }
+);
+
+export async function getLatestPaginated(
+  lang: LanguageFilter,
+  page = 1,
+  pageSize = 12
+): Promise<{ articles: ArticleWithCategory[]; total: number }> {
+  if (!isSupabaseConfigured()) return { articles: [], total: 0 };
+  const raw = await fetchLatestPaginatedCached(page, pageSize);
+  return {
+    articles: raw.articles.map((a) => stripContentForList(localizeArticle(a, lang))),
+    total: raw.total,
+  };
 }
 
 const fetchBreakingArticlesCached = unstable_cache(

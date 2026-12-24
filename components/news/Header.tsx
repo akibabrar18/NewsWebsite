@@ -299,6 +299,18 @@ export function Header({
                 {ui.home}
               </Link>
 
+              <Link
+                href={`/latest?lang=${lang}`}
+                prefetch={true}
+                className={`inline-flex min-h-[44px] shrink-0 items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  activeCategorySlug === 'latest'
+                    ? 'bg-[#D62027] text-white'
+                    : 'text-white/90 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {ui.latest}
+              </Link>
+
               {primaryCategories.map((cat) => {
                 const active = activeCategorySlug === cat.slug;
                 return (

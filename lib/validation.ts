@@ -38,3 +38,26 @@ export const categorySchema = z.object({
 });
 
 export type CategoryFormValues = z.infer<typeof categorySchema>;
+
+export const adSchema = z.object({
+  title: z.string().trim().min(2, 'Campaign title is required').max(140),
+  placement: z.enum([
+    'header_leaderboard',
+    'home_mid_banner',
+    'sidebar_top',
+    'sidebar_mid',
+    'article_top',
+    'article_inline',
+  ]),
+  ad_type: z.enum(['image', 'html']),
+  image_url: z.string().trim().url('Must be a valid image URL').optional().or(z.literal('')).nullable(),
+  target_url: z.string().trim().url('Must be a valid target URL').optional().or(z.literal('')).nullable(),
+  html_code: z.string().trim().optional().nullable(),
+  alt_text: z.string().trim().max(180).optional().nullable(),
+  is_active: z.boolean().default(true),
+  priority: z.coerce.number().int().min(0).max(999).default(0),
+  starts_at: z.string().optional().nullable(),
+  ends_at: z.string().optional().nullable(),
+});
+
+export type AdFormValues = z.infer<typeof adSchema>;

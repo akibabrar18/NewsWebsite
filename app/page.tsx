@@ -4,6 +4,7 @@ import { NewsCard } from '@/components/news/NewsCard';
 import { LatestMostReadSidebar } from '@/components/news/LatestMostReadSidebar';
 import { CategorySections } from '@/components/news/CategorySections';
 import { SetupRequiredNotice } from '@/components/news/SetupRequiredNotice';
+import { AdSlot } from '@/components/news/AdSlot';
 import { getHomePageData } from '@/lib/queries';
 import { getUIStrings } from '@/lib/i18n';
 import { resolveServerLanguage } from '@/lib/i18n-server';
@@ -41,9 +42,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         ) : (
           <>
-            {/* HERO 12-COLUMN EDITORIAL GRID */}
+            {/* Top Leaderboard Ad Slot (Dhaka Mail header banner placement) */}
+            <AdSlot
+              ad={data.ads.header_leaderboard}
+              lang={lang}
+              variant="leaderboard"
+              className="mb-6"
+            />
+
+            {/* HERO 12-COLUMN DHAKA MAIL EDITORIAL GRID */}
             <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-              {/* Left/Center 8 cols: Lead + Sub-lead Grid */}
+              {/* Left/Center 8 cols: Lead + 6 Sub-lead Grid */}
               <div className="lg:col-span-8">
                 <NewsCard
                   article={data.leadArticle}
@@ -66,21 +75,34 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 )}
               </div>
 
-              {/* Right 4 cols: Tabbed Latest / Most Read Sidebar */}
-              <div className="lg:col-span-4">
+              {/* Right 4 cols: Sidebar Top Ad + Tabbed Latest/Most Read + Sidebar Mid Ad */}
+              <div className="space-y-6 lg:col-span-4">
+                <AdSlot
+                  ad={data.ads.sidebar_top}
+                  lang={lang}
+                  variant="rectangle"
+                />
+
                 <LatestMostReadSidebar
                   latestArticles={data.latestArticles}
                   mostReadArticles={data.mostReadArticles}
                   lang={lang}
                 />
+
+                <AdSlot
+                  ad={data.ads.sidebar_mid}
+                  lang={lang}
+                  variant="rectangle"
+                />
               </div>
             </section>
 
-            {/* VARIED CATEGORY BLOCKS + MULTIMEDIA SHOWCASE */}
+            {/* DHAKA MAIL CATEGORY BLOCKS + DIVISION FILTER + MULTIMEDIA + MID-PAGE AD */}
             <CategorySections
               sections={data.categorySections}
               multimediaArticles={data.multimediaArticles}
               lang={lang}
+              ads={data.ads}
             />
           </>
         )}

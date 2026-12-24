@@ -7,7 +7,9 @@ import { Header } from '@/components/news/Header';
 import { Footer } from '@/components/news/Footer';
 import { NewsCard } from '@/components/news/NewsCard';
 import { ArticleReaderBody } from '@/components/news/ArticleReaderBody';
+import { AdSlot } from '@/components/news/AdSlot';
 import {
+  getActiveAds,
   getArticleBySlug,
   getBreakingArticles,
   getCategories,
@@ -75,10 +77,11 @@ export default async function ArticleDetailPage({
   const sp = await searchParams;
   const lang = await resolveServerLanguage(sp.lang);
 
-  const [article, categories, breakingArticles] = await Promise.all([
+  const [article, categories, breakingArticles, ads] = await Promise.all([
     getArticleBySlug(slug, lang),
     getCategories(),
     getBreakingArticles(lang),
+    getActiveAds(),
   ]);
 
   if (!article) {
@@ -104,6 +107,14 @@ export default async function ArticleDetailPage({
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        {/* Article Top Banner Ad */}
+        <AdSlot
+          ad={ads.article_top}
+          lang={lang}
+          variant="leaderboard"
+          className="mb-6"
+        />
+
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -197,6 +208,14 @@ export default async function ArticleDetailPage({
               language={article.language}
             />
 
+            {/* In-Article Ad Slot */}
+            <AdSlot
+              ad={ads.article_inline}
+              lang={lang}
+              variant="inline"
+              className="my-8"
+            />
+
             {/* Tags */}
             {article.tags && article.tags.length > 0 && (
               <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[var(--tt-border)] pt-4">
@@ -233,9 +252,10 @@ export default async function ArticleDetailPage({
             )}
           </article>
 
-          {/* Right Sidebar: Latest News (4 cols) */}
-          <aside className="lg:col-span-4">
-            <div className="sticky top-20 rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)] p-4 sm:p-6">
+          {/* Right Sidebar: Sidebar Ad + Latest News (4 cols) */}
+          <aside className="space-y-6 lg:col-span-4">
+            <AdSlot ad={ads.sidebar_top} lang={lang} variant="rectangle" />
+            <div className="sticky top-28 rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)] p-4 sm:p-6">
               <h2 className="mb-4 flex items-center gap-2 border-b border-[var(--tt-border)] pb-3 text-lg font-bold text-[var(--tt-primary)]">
                 <span className="h-5 w-1.5 bg-[#D62027]" />
                 {ui.latest}

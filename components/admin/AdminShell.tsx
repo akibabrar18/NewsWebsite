@@ -9,6 +9,7 @@ import {
   FolderTree,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   Newspaper,
   X,
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { href: '/admin/articles', label: 'Articles', icon: Newspaper, exact: false },
   { href: '/admin/articles/new', label: 'Add News', icon: FilePlus2, exact: true },
   { href: '/admin/categories', label: 'Categories', icon: FolderTree, exact: false },
+  { href: '/admin/ads', label: 'Ads Manager', icon: Megaphone, exact: false },
 ];
 
 export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {

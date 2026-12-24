@@ -2,6 +2,35 @@ export type ArticleLanguage = 'bn' | 'en';
 export type LanguageFilter = 'en' | 'bn' | 'all';
 export type ArticleStatus = 'draft' | 'published';
 
+export type AdPlacement =
+  | 'header_leaderboard'
+  | 'home_mid_banner'
+  | 'sidebar_top'
+  | 'sidebar_mid'
+  | 'article_top'
+  | 'article_inline';
+
+export type AdType = 'image' | 'html';
+
+export interface Ad {
+  id: string;
+  title: string;
+  placement: AdPlacement;
+  ad_type: AdType;
+  image_url: string | null;
+  target_url: string | null;
+  html_code: string | null;
+  alt_text: string | null;
+  is_active: boolean;
+  priority: number;
+  starts_at: string | null;
+  ends_at: string | null;
+  impressions: number;
+  clicks: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Category {
   id: string;
   slug: string;

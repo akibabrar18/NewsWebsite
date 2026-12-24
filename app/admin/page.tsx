@@ -83,13 +83,21 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
 
-        <Link
-          href="/admin/articles/new"
-          className="font-ui-meta inline-flex items-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-red-700"
-        >
-          <FilePlus2 className="h-4 w-4" />
-          Add News Story
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/admin/ads"
+            className="tt-btn tt-btn-secondary"
+          >
+            Manage Ads
+          </Link>
+          <Link
+            href="/admin/articles/new"
+            className="tt-btn tt-btn-primary"
+          >
+            <FilePlus2 className="h-4 w-4" />
+            Add News Story
+          </Link>
+        </div>
       </div>
 
       {/* Stats Grid */}

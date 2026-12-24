@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Clock, Flame } from 'lucide-react';
+import { ArrowRight, Clock, Flame } from 'lucide-react';
 import type { ArticleWithCategory, LanguageFilter } from '@/types/news';
 import { formatRelativeTime, toBanglaDigits } from '@/lib/utils';
 import { getUIStrings } from '@/lib/i18n';
@@ -24,7 +24,7 @@ export function LatestMostReadSidebar({
   const items = tab === 'latest' ? latestArticles : mostReadArticles;
 
   return (
-    <aside className="rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)]">
+    <aside className="overflow-hidden rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)]">
       <div
         role="tablist"
         aria-label="Latest and most read stories"
@@ -61,7 +61,7 @@ export function LatestMostReadSidebar({
         </button>
       </div>
 
-      <div className="scrollbar-thin max-h-[600px] divide-y divide-[var(--tt-border)] overflow-y-auto px-4">
+      <div className="scrollbar-thin max-h-[520px] divide-y divide-[var(--tt-border)] overflow-y-auto px-4">
         {items.length === 0 ? (
           <p className="py-8 text-center text-sm text-[var(--tt-text-muted)]">
             {ui.noArticlesFound}
@@ -70,7 +70,7 @@ export function LatestMostReadSidebar({
           items.map((article, idx) => (
             <Link
               key={article.id}
-              href={`/news/${article.slug}`}
+              href={`/news/${article.slug}?lang=${lang}`}
               className="group flex items-start gap-3 py-3"
             >
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-[var(--tt-surface-muted)] text-xs font-bold text-[var(--tt-primary)] transition-colors duration-150 group-hover:bg-[#D62027] group-hover:text-white">
@@ -83,13 +83,23 @@ export function LatestMostReadSidebar({
                 <p className="mt-1 text-xs text-[var(--tt-text-muted)]">
                   {formatRelativeTime(
                     article.published_at || article.created_at,
-                    article.language
+                    lang
                   )}
                 </p>
               </div>
             </Link>
           ))
         )}
+      </div>
+
+      <div className="border-t border-[var(--tt-border)] bg-[var(--tt-surface-muted)] px-4 py-2.5">
+        <Link
+          href={`/latest?lang=${lang}`}
+          className="flex min-h-[36px] items-center justify-center gap-1.5 text-xs font-bold text-[var(--tt-primary)] transition-colors duration-150 hover:text-[var(--tt-accent-text)]"
+        >
+          <span>{ui.allLatest}</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
       </div>
     </aside>
   );

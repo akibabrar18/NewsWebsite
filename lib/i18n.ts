@@ -62,19 +62,10 @@ export function localizeArticle<T extends Article>(
 
 export function getCategoryName(
   category: Category | null | undefined,
-  lang: LanguageFilter
+  lang: LanguageFilter = 'en'
 ): string {
   if (!category) return lang === 'bn' ? 'সংবাদ' : 'News';
-  if (lang === 'bn') return category.name_bn;
-  return category.name_en;
-}
-
-export function getCategoryBilingualLabel(
-  category: Category,
-  lang: LanguageFilter
-): string {
-  if (lang === 'bn') return category.name_bn;
-  return category.name_en;
+  return lang === 'bn' ? category.name_bn : category.name_en;
 }
 
 export interface UIStrings {
@@ -82,10 +73,8 @@ export interface UIStrings {
   tagline: string;
   breakingLabel: string;
   latest: string;
+  allLatest: string;
   mostRead: string;
-  allEdition: string;
-  banglaEdition: string;
-  englishEdition: string;
   searchPlaceholder: string;
   searchButton: string;
   adminPortal: string;
@@ -106,24 +95,23 @@ export interface UIStrings {
   editorDesk: string;
   footerAbout: string;
   copyright: string;
+  advertisement: string;
 }
 
-export function getUIStrings(lang: LanguageFilter): UIStrings {
+export function getUIStrings(lang: LanguageFilter = 'en'): UIStrings {
   if (lang === 'bn') {
     return {
       brandName: 'The Telecast',
       tagline: 'News • Analysis • Perspective',
       breakingLabel: 'শিরোনাম',
       latest: 'সর্বশেষ',
+      allLatest: 'সব সর্বশেষ খবর দেখুন',
       mostRead: 'সর্বাধিক পঠিত',
-      allEdition: 'সব',
-      banglaEdition: 'বাংলা',
-      englishEdition: 'EN',
-      searchPlaceholder: 'বাংলা বা ইংরেজিতে সংবাদ খুঁজুন...',
+      searchPlaceholder: 'সংবাদ খুঁজুন...',
       searchButton: 'খুঁজুন',
       adminPortal: 'অ্যাডমিন',
       viewAll: 'আরও দেখুন',
-      moreSections: 'আরও বিভাগ',
+      moreSections: 'অন্যান্য',
       relatedNews: 'সম্পর্কিত সংবাদ',
       multimediaTitle: 'মাল্টিমিডিয়া ও ভিডিও',
       multimediaSubtitle: 'বিশেষ প্রতিবেদন, সাক্ষাৎকার ও আলোকচিত্র',
@@ -138,8 +126,9 @@ export function getUIStrings(lang: LanguageFilter): UIStrings {
       next: 'পরবর্তী',
       editorDesk: 'সম্পাদকীয় কার্যালয়: ৪২ কারওয়ান বাজার, ঢাকা-১২১৫, বাংলাদেশ',
       footerAbout:
-        'The Telecast — বাংলা ও ইংরেজি ভাষায় জাতীয়, রাজনীতি, অর্থনীতি, আন্তর্জাতিক, খেলা ও প্রযুক্তির নির্ভরযোগ্য সংবাদ ও বিশ্লেষণ।',
+        'The Telecast — সত্য, নিরপেক্ষ ও আধুনিক দ্বিভাষিক অনলাইন পত্রিকা। জাতীয়, রাজনীতি, সারাদেশ, অর্থনীতি, আন্তর্জাতিক, খেলা, বিনোদন ও তথ্যপ্রযুক্তির নির্ভরযোগ্য সংবাদ ও বিশ্লেষণ।',
       copyright: 'সর্বস্বত্ব সংরক্ষিত।',
+      advertisement: 'বিজ্ঞাপন',
     };
   }
 
@@ -148,10 +137,8 @@ export function getUIStrings(lang: LanguageFilter): UIStrings {
     tagline: 'News • Analysis • Perspective',
     breakingLabel: 'BREAKING',
     latest: 'Latest',
+    allLatest: 'View all latest news',
     mostRead: 'Most Read',
-    allEdition: 'All',
-    banglaEdition: 'বাংলা',
-    englishEdition: 'EN',
     searchPlaceholder: 'Search The Telecast...',
     searchButton: 'Search',
     adminPortal: 'Admin',
@@ -171,7 +158,8 @@ export function getUIStrings(lang: LanguageFilter): UIStrings {
     next: 'Next',
     editorDesk: 'Editorial Desk: 42 Kawran Bazar, Dhaka-1215, Bangladesh',
     footerAbout:
-      'The Telecast delivers independent journalism, deep analysis, and sharp perspective across national, global, economy, sports, and technology desks.',
+      'The Telecast delivers independent journalism, deep analysis, and sharp perspective in Bangla and English across national, global, economy, sports, and technology desks.',
     copyright: 'All rights reserved.',
+    advertisement: 'Advertisement',
   };
 }
