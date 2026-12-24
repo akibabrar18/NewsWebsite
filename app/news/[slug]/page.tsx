@@ -29,9 +29,12 @@ interface ArticlePageProps {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const sp = await searchParams;
+  const lang = await resolveServerLanguage(sp.lang);
+  const article = await getArticleBySlug(slug, lang);
 
   if (!article) {
     return {
@@ -73,7 +76,7 @@ export default async function ArticleDetailPage({
   const lang = await resolveServerLanguage(sp.lang);
 
   const [article, categories, breakingArticles] = await Promise.all([
-    getArticleBySlug(slug),
+    getArticleBySlug(slug, lang),
     getCategories(),
     getBreakingArticles(lang),
   ]);
@@ -83,7 +86,7 @@ export default async function ArticleDetailPage({
   }
 
   const [relatedArticles, latestArticles] = await Promise.all([
-    getRelatedArticles(article, 4),
+    getRelatedArticles(article, 4, lang),
     getLatestArticles(lang, 8),
   ]);
 

@@ -9,7 +9,7 @@ export async function resolveServerLanguage(
     ? searchParamLang[0]
     : searchParamLang;
 
-  if (rawParam === 'bn' || rawParam === 'en' || rawParam === 'all') {
+  if (rawParam === 'bn' || rawParam === 'en') {
     return rawParam;
   }
 

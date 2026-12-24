@@ -33,26 +33,79 @@ export function ArticleEditorForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isEdit = Boolean(initialArticle);
 
-  const [language, setLanguage] = useState<ArticleLanguage>(
+  // Active editing tab: write both Bangla and English versions of the same story
+  const [activeTab, setActiveTab] = useState<ArticleLanguage>(
     initialArticle?.language ?? 'bn'
   );
-  const [title, setTitle] = useState(initialArticle?.title ?? '');
+
+  // Bangla version fields
+  const [titleBn, setTitleBn] = useState(
+    initialArticle?.title_bn ??
+      (initialArticle?.language === 'bn' ? initialArticle.title : '')
+  );
+  const [shoulderBn, setShoulderBn] = useState(
+    initialArticle?.shoulder_bn ??
+      (initialArticle?.language === 'bn' ? initialArticle.shoulder ?? '' : '')
+  );
+  const [excerptBn, setExcerptBn] = useState(
+    initialArticle?.excerpt_bn ??
+      (initialArticle?.language === 'bn' ? initialArticle.excerpt : '')
+  );
+  const [contentBn, setContentBn] = useState(
+    initialArticle?.content_bn ??
+      (initialArticle?.language === 'bn' ? initialArticle.content : '<p></p>')
+  );
+  const [captionBn, setCaptionBn] = useState(
+    initialArticle?.cover_image_caption_bn ??
+      (initialArticle?.language === 'bn'
+        ? initialArticle.cover_image_caption ?? ''
+        : '')
+  );
+  const [authorBn, setAuthorBn] = useState(
+    initialArticle?.author_name_bn ??
+      (initialArticle?.language === 'bn'
+        ? initialArticle.author_name
+        : 'নিজস্ব প্রতিবেদক')
+  );
+
+  // English version fields
+  const [titleEn, setTitleEn] = useState(
+    initialArticle?.title_en ??
+      (initialArticle?.language === 'en' ? initialArticle.title : '')
+  );
+  const [shoulderEn, setShoulderEn] = useState(
+    initialArticle?.shoulder_en ??
+      (initialArticle?.language === 'en' ? initialArticle.shoulder ?? '' : '')
+  );
+  const [excerptEn, setExcerptEn] = useState(
+    initialArticle?.excerpt_en ??
+      (initialArticle?.language === 'en' ? initialArticle.excerpt : '')
+  );
+  const [contentEn, setContentEn] = useState(
+    initialArticle?.content_en ??
+      (initialArticle?.language === 'en' ? initialArticle.content : '<p></p>')
+  );
+  const [captionEn, setCaptionEn] = useState(
+    initialArticle?.cover_image_caption_en ??
+      (initialArticle?.language === 'en'
+        ? initialArticle.cover_image_caption ?? ''
+        : '')
+  );
+  const [authorEn, setAuthorEn] = useState(
+    initialArticle?.author_name_en ??
+      (initialArticle?.language === 'en'
+        ? initialArticle.author_name
+        : 'Staff Correspondent')
+  );
+
+  // Shared story fields
   const [slug, setSlug] = useState(initialArticle?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(isEdit);
-  const [shoulder, setShoulder] = useState(initialArticle?.shoulder ?? '');
-  const [excerpt, setExcerpt] = useState(initialArticle?.excerpt ?? '');
-  const [content, setContent] = useState(initialArticle?.content ?? '<p></p>');
   const [coverImageUrl, setCoverImageUrl] = useState(
     initialArticle?.cover_image_url ?? ''
   );
-  const [coverImageCaption, setCoverImageCaption] = useState(
-    initialArticle?.cover_image_caption ?? ''
-  );
   const [categoryId, setCategoryId] = useState(
     initialArticle?.category_id ?? categories[0]?.id ?? ''
-  );
-  const [authorName, setAuthorName] = useState(
-    initialArticle?.author_name ?? 'Staff Correspondent'
   );
   const [tagsInput, setTagsInput] = useState(
     initialArticle?.tags?.join(', ') ?? ''
@@ -71,15 +124,24 @@ export function ArticleEditorForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const currentTitle = activeTab === 'bn' ? titleBn : titleEn;
+  const currentShoulder = activeTab === 'bn' ? shoulderBn : shoulderEn;
+  const currentExcerpt = activeTab === 'bn' ? excerptBn : excerptEn;
+  const currentCaption = activeTab === 'bn' ? captionBn : captionEn;
+  const currentAuthor = activeTab === 'bn' ? authorBn : authorEn;
+
   const handleTitleChange = (val: string) => {
-    setTitle(val);
+    if (activeTab === 'bn') setTitleBn(val);
+    else setTitleEn(val);
+
     if (!slugTouched) {
-      setSlug(generateSlug(val));
+      const source = activeTab === 'en' ? val : titleEn || val;
+      setSlug(generateSlug(source));
     }
   };
 
   const handleRegenerateSlug = () => {
-    setSlug(generateSlug(title, true));
+    setSlug(generateSlug(titleEn || titleBn, true));
     setSlugTouched(true);
   };
 
@@ -148,17 +210,27 @@ export function ArticleEditorForm({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const primaryLang: ArticleLanguage = titleEn.trim() ? 'en' : 'bn';
+    const primaryTitle = (titleEn.trim() || titleBn.trim());
+    const primaryExcerpt = (excerptEn.trim() || excerptBn.trim());
+    const primaryContent =
+      (contentEn && contentEn !== '<p></p>' ? contentEn : contentBn) || '<p></p>';
+    const primaryShoulder = shoulderEn.trim() || shoulderBn.trim() || null;
+    const primaryCaption = captionEn.trim() || captionBn.trim() || null;
+    const primaryAuthor =
+      authorEn.trim() || authorBn.trim() || 'Staff Correspondent';
+
     const candidate = {
-      title,
-      slug: slug.trim() || generateSlug(title, true),
-      language,
-      shoulder: shoulder.trim() || null,
-      excerpt,
-      content,
+      title: primaryTitle,
+      slug: slug.trim() || generateSlug(primaryTitle, true),
+      language: primaryLang,
+      shoulder: primaryShoulder,
+      excerpt: primaryExcerpt,
+      content: primaryContent,
       cover_image_url: coverImageUrl.trim() || null,
-      cover_image_caption: coverImageCaption.trim() || null,
+      cover_image_caption: primaryCaption,
       category_id: categoryId || null,
-      author_name: authorName.trim() || 'Staff Correspondent',
+      author_name: primaryAuthor,
       tags: parsedTags,
       status: targetStatus,
       is_lead: isLead,
@@ -177,8 +249,20 @@ export function ArticleEditorForm({
     setSaving(true);
     try {
       const supabase = createClient();
-      const payload = {
+      const bilingualPayload = {
         ...result.data,
+        title_bn: titleBn.trim() || null,
+        title_en: titleEn.trim() || null,
+        shoulder_bn: shoulderBn.trim() || null,
+        shoulder_en: shoulderEn.trim() || null,
+        excerpt_bn: excerptBn.trim() || null,
+        excerpt_en: excerptEn.trim() || null,
+        content_bn: contentBn && contentBn !== '<p></p>' ? contentBn : null,
+        content_en: contentEn && contentEn !== '<p></p>' ? contentEn : null,
+        cover_image_caption_bn: captionBn.trim() || null,
+        cover_image_caption_en: captionEn.trim() || null,
+        author_name_bn: authorBn.trim() || null,
+        author_name_en: authorEn.trim() || null,
         published_at:
           targetStatus === 'published'
             ? initialArticle?.published_at || new Date().toISOString()
@@ -188,7 +272,7 @@ export function ArticleEditorForm({
       if (isEdit && initialArticle) {
         const { error: updateErr } = await supabase
           .from('articles')
-          .update(payload)
+          .update(bilingualPayload)
           .eq('id', initialArticle.id);
 
         if (updateErr) {
@@ -198,7 +282,7 @@ export function ArticleEditorForm({
       } else {
         const { error: insertErr } = await supabase
           .from('articles')
-          .insert(payload);
+          .insert(bilingualPayload);
 
         if (insertErr) {
           setError(insertErr.message);
@@ -222,16 +306,16 @@ export function ArticleEditorForm({
         <div className="flex items-center gap-3">
           <Link
             href="/admin/articles"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+            className="tt-btn-icon"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="font-ui-meta text-xl font-bold text-neutral-950 dark:text-white">
+            <h1 className="font-ui-meta text-xl font-bold text-[var(--tt-primary)]">
               {isEdit ? 'Edit News Article' : 'Publish New Article'}
             </h1>
-            <p className="font-ui-meta text-xs text-neutral-500">
-              Live Noto Serif Bengali &amp; Noto Serif editorial preview
+            <p className="font-ui-meta text-xs text-[var(--tt-text-muted)]">
+              Write both Bangla &amp; English versions for the same story
             </p>
           </div>
         </div>
@@ -241,7 +325,7 @@ export function ArticleEditorForm({
             type="button"
             disabled={saving}
             onClick={() => handleSubmit('draft')}
-            className="font-ui-meta inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="tt-btn tt-btn-secondary"
           >
             <Save className="h-4 w-4" />
             Save as Draft
@@ -250,7 +334,7 @@ export function ArticleEditorForm({
             type="button"
             disabled={saving}
             onClick={() => handleSubmit('published')}
-            className="font-ui-meta inline-flex items-center gap-1.5 rounded-md bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-red-700 disabled:opacity-50"
+            className="tt-btn tt-btn-primary"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -270,96 +354,102 @@ export function ArticleEditorForm({
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left 8 Cols: Main Editorial Content */}
+        {/* Left 8 Cols: Bilingual Editorial Content */}
         <div className="space-y-5 lg:col-span-8">
-          <div className="rounded-lg border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-[#141821]">
-            {/* Language Toggle */}
-            <div className="mb-4 flex items-center justify-between">
-              <label className="font-ui-meta text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Article Language
-              </label>
-              <div className="inline-flex rounded-md border border-neutral-200 bg-neutral-100 p-0.5 dark:border-neutral-700 dark:bg-neutral-900">
+          <div className="rounded-lg border border-[var(--tt-border)] bg-[var(--tt-surface)] p-5 shadow-2xs">
+            {/* Bilingual Version Tabs */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tt-border)] pb-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-muted)]">
+                  Language Version
+                </p>
+                <p className="text-xs text-[var(--tt-text-muted)]">
+                  Switch tabs to enter both Bangla and English versions of this story.
+                </p>
+              </div>
+              <div className="inline-flex rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface-muted)] p-1">
                 <button
                   type="button"
-                  onClick={() => setLanguage('bn')}
-                  className={`rounded px-3 py-1 text-xs font-semibold transition ${
-                    language === 'bn'
-                      ? 'bg-red-600 text-white'
-                      : 'text-neutral-700 dark:text-neutral-300'
+                  onClick={() => setActiveTab('en')}
+                  className={`min-h-[36px] rounded px-3 text-xs font-semibold transition ${
+                    activeTab === 'en'
+                      ? 'bg-[#D62027] text-white'
+                      : 'text-[var(--tt-text-muted)] hover:text-[var(--tt-primary)]'
                   }`}
                 >
-                  বাংলা (Bangla)
+                  English {titleEn.trim() ? '✓' : ''}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLanguage('en')}
-                  className={`rounded px-3 py-1 text-xs font-semibold transition ${
-                    language === 'en'
-                      ? 'bg-red-600 text-white'
-                      : 'text-neutral-700 dark:text-neutral-300'
+                  onClick={() => setActiveTab('bn')}
+                  className={`min-h-[36px] rounded px-3 text-xs font-semibold transition ${
+                    activeTab === 'bn'
+                      ? 'bg-[#D62027] text-white'
+                      : 'text-[var(--tt-text-muted)] hover:text-[var(--tt-primary)]'
                   }`}
                 >
-                  English
+                  বাংলা (Bangla) {titleBn.trim() ? '✓' : ''}
                 </button>
               </div>
             </div>
 
             {/* Shoulder Kicker */}
             <div className="mb-4">
-              <label className="font-ui-meta block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                Shoulder / Kicker (optional red label above headline)
+              <label className="block text-xs font-semibold text-[var(--tt-text-muted)]">
+                Shoulder / Kicker ({activeTab === 'bn' ? 'Bangla' : 'English'})
               </label>
               <input
                 type="text"
-                value={shoulder}
-                onChange={(e) => setShoulder(e.target.value)}
-                placeholder={
-                  language === 'bn'
-                    ? 'যেমন: বিশেষ প্রতিবেদন বা রাজধানীর গণপরিবহন'
-                    : 'e.g. Special Report or Trade & Industry'
+                value={currentShoulder}
+                onChange={(e) =>
+                  activeTab === 'bn'
+                    ? setShoulderBn(e.target.value)
+                    : setShoulderEn(e.target.value)
                 }
-                className="font-editorial mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2 text-sm font-semibold text-red-600 placeholder:font-normal placeholder:text-neutral-400 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-red-400"
+                placeholder={
+                  activeTab === 'bn'
+                    ? 'যেমন: বিশেষ প্রতিবেদন বা রাজধানীর গণপরিবহন'
+                    : 'e.g. Special Report or Urban Transit'
+                }
+                className="font-editorial mt-1.5 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3.5 py-2 text-sm font-semibold text-[var(--tt-accent-text)] placeholder:font-normal placeholder:text-[var(--tt-text-muted)] focus:border-[var(--tt-accent)] focus:outline-none"
               />
             </div>
 
             {/* Headline */}
             <div className="mb-4">
-              <label className="font-ui-meta block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                Headline *
+              <label className="block text-xs font-semibold text-[var(--tt-text-muted)]">
+                Headline ({activeTab === 'bn' ? 'Bangla' : 'English'}) *
               </label>
               <input
                 type="text"
-                required
-                value={title}
+                value={currentTitle}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder={
-                  language === 'bn'
-                    ? 'সংবাদের শিরোনাম লিখুন...'
-                    : 'Enter news headline...'
+                  activeTab === 'bn'
+                    ? 'সংবাদের বাংলা শিরোনাম লিখুন...'
+                    : 'Enter English news headline...'
                 }
-                className="font-editorial bn-headline mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-xl font-bold text-neutral-950 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                className="font-editorial bn-headline mt-1.5 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3.5 py-2.5 text-xl font-bold text-[var(--tt-primary)] focus:border-[var(--tt-accent)] focus:outline-none"
               />
             </div>
 
-            {/* Slug */}
+            {/* Slug (shared URL for both versions) */}
             <div className="mb-4">
               <div className="flex items-center justify-between">
-                <label className="font-ui-meta text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                  URL Slug *
+                <label className="text-xs font-semibold text-[var(--tt-text-muted)]">
+                  Shared URL Slug *
                 </label>
                 <button
                   type="button"
                   onClick={handleRegenerateSlug}
-                  className="font-ui-meta inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:underline dark:text-red-400"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--tt-accent-text)] hover:underline"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Auto-generate
                 </button>
               </div>
-              <div className="mt-1.5 flex items-center rounded-md border border-neutral-300 bg-neutral-50 px-3 dark:border-neutral-700 dark:bg-neutral-950">
-                <span className="font-ui-meta text-xs text-neutral-400">
-                  /news/
-                </span>
+              <div className="mt-1.5 flex items-center rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface-muted)] px-3">
+                <span className="text-xs text-[var(--tt-text-muted)]">/news/</span>
                 <input
                   type="text"
                   required
@@ -369,40 +459,53 @@ export function ArticleEditorForm({
                     setSlug(e.target.value.toLowerCase());
                   }}
                   placeholder="article-url-slug"
-                  className="font-ui-meta w-full bg-transparent px-1.5 py-2 text-xs text-neutral-900 focus:outline-none dark:text-neutral-100"
+                  className="w-full bg-transparent px-1.5 py-2 text-xs text-[var(--tt-text)] focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Excerpt */}
             <div className="mb-5">
-              <label className="font-ui-meta block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                Summary / Excerpt *
+              <label className="block text-xs font-semibold text-[var(--tt-text-muted)]">
+                Summary / Excerpt ({activeTab === 'bn' ? 'Bangla' : 'English'}) *
               </label>
               <textarea
                 rows={3}
-                required
-                value={excerpt}
-                onChange={(e) => setExcerpt(e.target.value)}
-                placeholder={
-                  language === 'bn'
-                    ? 'সংবাদের সংক্ষিপ্ত সারসংক্ষেপ লিখুন...'
-                    : 'Write a concise summary for cards and SEO previews...'
+                value={currentExcerpt}
+                onChange={(e) =>
+                  activeTab === 'bn'
+                    ? setExcerptBn(e.target.value)
+                    : setExcerptEn(e.target.value)
                 }
-                className="font-editorial bn-body mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-800 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                placeholder={
+                  activeTab === 'bn'
+                    ? 'সংবাদের বাংলা সারসংক্ষেপ লিখুন...'
+                    : 'Write a concise English summary...'
+                }
+                className="font-editorial bn-body mt-1.5 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3.5 py-2.5 text-sm text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none"
               />
             </div>
 
-            {/* Rich Text Body */}
+            {/* Rich Text Body (separate keyed instances so both languages stay intact) */}
             <div>
-              <label className="font-ui-meta mb-1.5 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                Full Article Body *
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--tt-text-muted)]">
+                Full Article Body ({activeTab === 'bn' ? 'Bangla' : 'English'}) *
               </label>
-              <RichTextEditor
-                value={content}
-                onChange={setContent}
-                language={language}
-              />
+              {activeTab === 'bn' ? (
+                <RichTextEditor
+                  key="editor-bn"
+                  value={contentBn}
+                  onChange={setContentBn}
+                  language="bn"
+                />
+              ) : (
+                <RichTextEditor
+                  key="editor-en"
+                  value={contentEn}
+                  onChange={setContentEn}
+                  language="en"
+                />
+              )}
             </div>
           </div>
         </div>
@@ -410,14 +513,14 @@ export function ArticleEditorForm({
         {/* Right 4 Cols: Cover Image, Metadata & Editorial Placement */}
         <div className="space-y-5 lg:col-span-4">
           {/* Direct Cover Image Upload */}
-          <div className="rounded-lg border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-[#141821]">
-            <h2 className="font-ui-meta mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
-              <ImageIcon className="h-4 w-4 text-red-600" />
+          <div className="rounded-lg border border-[var(--tt-border)] bg-[var(--tt-surface)] p-5 shadow-2xs">
+            <h2 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--tt-text-muted)]">
+              <ImageIcon className="h-4 w-4 text-[var(--tt-accent-text)]" />
               Cover Image
             </h2>
 
             {coverImageUrl ? (
-              <div className="relative overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-700">
+              <div className="relative overflow-hidden rounded-md border border-[var(--tt-border)]">
                 <img
                   src={coverImageUrl}
                   alt="Cover preview"
@@ -427,7 +530,7 @@ export function ArticleEditorForm({
                   type="button"
                   onClick={() => setCoverImageUrl('')}
                   title="Remove image"
-                  className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-600"
+                  className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white hover:bg-[#D62027]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -443,21 +546,21 @@ export function ArticleEditorForm({
                 onClick={() => fileInputRef.current?.click()}
                 className={`flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-6 text-center transition ${
                   dragActive
-                    ? 'border-red-600 bg-red-50/40 dark:bg-red-950/20'
-                    : 'border-neutral-300 bg-neutral-50 hover:border-red-500 dark:border-neutral-700 dark:bg-neutral-900/60'
+                    ? 'border-[#D62027] bg-red-50/40 dark:bg-red-950/20'
+                    : 'border-[var(--tt-border)] bg-[var(--tt-surface-muted)] hover:border-[#D62027]'
                 }`}
               >
                 {uploadingCover ? (
-                  <Loader2 className="h-7 w-7 animate-spin text-red-600" />
+                  <Loader2 className="h-7 w-7 animate-spin text-[#D62027]" />
                 ) : (
-                  <UploadCloud className="h-7 w-7 text-neutral-400" />
+                  <UploadCloud className="h-7 w-7 text-[var(--tt-text-muted)]" />
                 )}
-                <p className="font-ui-meta mt-2 text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+                <p className="mt-2 text-xs font-semibold text-[var(--tt-primary)]">
                   {uploadingCover
                     ? 'Uploading to news-images...'
                     : 'Click or drag & drop cover image'}
                 </p>
-                <p className="font-ui-meta mt-0.5 text-[11px] text-neutral-400">
+                <p className="mt-0.5 text-[11px] text-[var(--tt-text-muted)]">
                   PNG, JPG, WebP up to 5MB
                 </p>
               </div>
@@ -473,7 +576,7 @@ export function ArticleEditorForm({
 
             <div className="mt-3 space-y-3">
               <div>
-                <label className="font-ui-meta block text-[11px] font-semibold text-neutral-500">
+                <label className="block text-[11px] font-semibold text-[var(--tt-text-muted)]">
                   Or paste image URL
                 </label>
                 <input
@@ -481,80 +584,91 @@ export function ArticleEditorForm({
                   value={coverImageUrl}
                   onChange={(e) => setCoverImageUrl(e.target.value)}
                   placeholder="https://images.unsplash.com/..."
-                  className="font-ui-meta mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                  className="mt-1 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3 py-1.5 text-xs text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="font-ui-meta block text-[11px] font-semibold text-neutral-500">
-                  Image Caption
+                <label className="block text-[11px] font-semibold text-[var(--tt-text-muted)]">
+                  Image Caption ({activeTab === 'bn' ? 'Bangla' : 'English'})
                 </label>
                 <input
                   type="text"
-                  value={coverImageCaption}
-                  onChange={(e) => setCoverImageCaption(e.target.value)}
-                  placeholder={
-                    language === 'bn' ? 'ছবির ক্যাপশন লিখুন...' : 'Photo caption...'
+                  value={currentCaption}
+                  onChange={(e) =>
+                    activeTab === 'bn'
+                      ? setCaptionBn(e.target.value)
+                      : setCaptionEn(e.target.value)
                   }
-                  className="font-editorial mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                  placeholder={
+                    activeTab === 'bn'
+                      ? 'ছবির ক্যাপশন লিখুন...'
+                      : 'Photo caption...'
+                  }
+                  className="font-editorial mt-1 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3 py-1.5 text-xs text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Classification & Reporter */}
-          <div className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-[#141821]">
-            <h2 className="font-ui-meta text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
+          <div className="space-y-4 rounded-lg border border-[var(--tt-border)] bg-[var(--tt-surface)] p-5 shadow-2xs">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-muted)]">
               Classification &amp; Desk
             </h2>
 
             <div>
-              <label className="font-ui-meta block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+              <label className="block text-xs font-semibold text-[var(--tt-text-muted)]">
                 Category
               </label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                className="mt-1.5 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3 py-2 text-sm text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none"
               >
                 <option value="">Uncategorized</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
-                    {cat.name_bn} — {cat.name_en}
+                    {cat.name_en} — {cat.name_bn}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="font-ui-meta block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                Reporter / Desk Name *
+              <label className="block text-xs font-semibold text-[var(--tt-text-muted)]">
+                Reporter / Desk ({activeTab === 'bn' ? 'Bangla' : 'English'}) *
               </label>
               <input
                 type="text"
-                required
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="Staff Correspondent / নিজস্ব প্রতিবেদক"
-                className="font-editorial mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                value={currentAuthor}
+                onChange={(e) =>
+                  activeTab === 'bn'
+                    ? setAuthorBn(e.target.value)
+                    : setAuthorEn(e.target.value)
+                }
+                placeholder={
+                  activeTab === 'bn' ? 'নিজস্ব প্রতিবেদক' : 'Staff Correspondent'
+                }
+                className="font-editorial mt-1.5 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3 py-2 text-sm text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="font-ui-meta block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+              <label className="block text-xs font-semibold text-[var(--tt-text-muted)]">
                 Tags (comma separated)
               </label>
               <input
                 type="text"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                placeholder="ঢাকা, মেট্রোরেল, Economy"
-                className="font-editorial mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                placeholder="Dhaka, Metro Rail, ঢাকা, মেট্রোরেল"
+                className="font-editorial mt-1.5 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3 py-2 text-sm text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="font-ui-meta block text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+              <label className="block text-xs font-semibold text-[var(--tt-text-muted)]">
                 YouTube Video URL (optional)
               </label>
               <input
@@ -562,23 +676,23 @@ export function ArticleEditorForm({
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
                 placeholder="https://www.youtube.com/watch?v=..."
-                className="font-ui-meta mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                className="mt-1.5 w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3 py-2 text-xs text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none"
               />
             </div>
           </div>
 
           {/* Placement Toggles */}
-          <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-[#141821]">
-            <h2 className="font-ui-meta text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
+          <div className="space-y-3 rounded-lg border border-[var(--tt-border)] bg-[var(--tt-surface)] p-5 shadow-2xs">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--tt-text-muted)]">
               Homepage Placement
             </h2>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-md border border-neutral-200 px-3 py-2.5 dark:border-neutral-800">
+            <label className="flex cursor-pointer items-center justify-between rounded-md border border-[var(--tt-border)] px-3 py-2.5">
               <div>
-                <p className="font-ui-meta text-sm font-semibold text-neutral-900 dark:text-white">
+                <p className="text-sm font-semibold text-[var(--tt-primary)]">
                   Lead Story
                 </p>
-                <p className="font-ui-meta text-[11px] text-neutral-500">
+                <p className="text-[11px] text-[var(--tt-text-muted)]">
                   Pin as the main hero story
                 </p>
               </div>
@@ -586,16 +700,16 @@ export function ArticleEditorForm({
                 type="checkbox"
                 checked={isLead}
                 onChange={(e) => setIsLead(e.target.checked)}
-                className="h-4 w-4 accent-red-600"
+                className="h-4 w-4 accent-[#D62027]"
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-md border border-neutral-200 px-3 py-2.5 dark:border-neutral-800">
+            <label className="flex cursor-pointer items-center justify-between rounded-md border border-[var(--tt-border)] px-3 py-2.5">
               <div>
-                <p className="font-ui-meta text-sm font-semibold text-neutral-900 dark:text-white">
+                <p className="text-sm font-semibold text-[var(--tt-primary)]">
                   Featured / Sub-Lead
                 </p>
-                <p className="font-ui-meta text-[11px] text-neutral-500">
+                <p className="text-[11px] text-[var(--tt-text-muted)]">
                   Show in hero sub-lead grid
                 </p>
               </div>
@@ -603,24 +717,24 @@ export function ArticleEditorForm({
                 type="checkbox"
                 checked={isFeatured}
                 onChange={(e) => setIsFeatured(e.target.checked)}
-                className="h-4 w-4 accent-red-600"
+                className="h-4 w-4 accent-[#D62027]"
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-md border border-neutral-200 px-3 py-2.5 dark:border-neutral-800">
+            <label className="flex cursor-pointer items-center justify-between rounded-md border border-[var(--tt-border)] px-3 py-2.5">
               <div>
-                <p className="font-ui-meta text-sm font-semibold text-red-600 dark:text-red-400">
+                <p className="text-sm font-semibold text-[var(--tt-accent-text)]">
                   Breaking News Ticker
                 </p>
-                <p className="font-ui-meta text-[11px] text-neutral-500">
-                  Scroll in top breaking marquee
+                <p className="text-[11px] text-[var(--tt-text-muted)]">
+                  Scroll in breaking marquee
                 </p>
               </div>
               <input
                 type="checkbox"
                 checked={isBreaking}
                 onChange={(e) => setIsBreaking(e.target.checked)}
-                className="h-4 w-4 accent-red-600"
+                className="h-4 w-4 accent-[#D62027]"
               />
             </label>
           </div>

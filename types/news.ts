@@ -1,5 +1,5 @@
 export type ArticleLanguage = 'bn' | 'en';
-export type LanguageFilter = 'all' | 'bn' | 'en';
+export type LanguageFilter = 'en' | 'bn' | 'all';
 export type ArticleStatus = 'draft' | 'published';
 
 export interface Category {
@@ -34,6 +34,20 @@ export interface Article {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+
+  // Bilingual fields (same story in both Bangla and English)
+  title_bn?: string | null;
+  title_en?: string | null;
+  shoulder_bn?: string | null;
+  shoulder_en?: string | null;
+  excerpt_bn?: string | null;
+  excerpt_en?: string | null;
+  content_bn?: string | null;
+  content_en?: string | null;
+  cover_image_caption_bn?: string | null;
+  cover_image_caption_en?: string | null;
+  author_name_bn?: string | null;
+  author_name_en?: string | null;
 }
 
 export interface ArticleWithCategory extends Article {

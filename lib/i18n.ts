@@ -1,21 +1,78 @@
-import type { Category, LanguageFilter } from '@/types/news';
+import type { Article, Category, LanguageFilter } from '@/types/news';
+import { SEED_TRANSLATIONS } from './seed-translations';
 
 export const LANG_COOKIE_NAME = 'news_edition_lang';
 
-export function normalizeLanguageFilter(value: string | undefined | null): LanguageFilter {
-  if (value === 'bn' || value === 'en' || value === 'all') {
-    return value;
-  }
-  return 'all';
+export function normalizeLanguageFilter(
+  value: string | undefined | null
+): LanguageFilter {
+  if (value === 'bn') return 'bn';
+  return 'en';
 }
 
-export function getCategoryName(category: Category | null | undefined, lang: LanguageFilter): string {
+export function localizeArticle<T extends Article>(
+  article: T,
+  lang: LanguageFilter
+): T {
+  const target = lang === 'bn' ? 'bn' : 'en';
+  const fallback = SEED_TRANSLATIONS[article.slug];
+
+  if (target === 'bn') {
+    return {
+      ...article,
+      language: 'bn',
+      title: article.title_bn?.trim() || fallback?.title_bn || article.title,
+      shoulder:
+        article.shoulder_bn?.trim() || fallback?.shoulder_bn || article.shoulder,
+      excerpt:
+        article.excerpt_bn?.trim() || fallback?.excerpt_bn || article.excerpt,
+      content:
+        article.content_bn?.trim() || fallback?.content_bn || article.content,
+      cover_image_caption:
+        article.cover_image_caption_bn?.trim() ||
+        fallback?.cover_image_caption_bn ||
+        article.cover_image_caption,
+      author_name:
+        article.author_name_bn?.trim() ||
+        fallback?.author_name_bn ||
+        article.author_name,
+    };
+  }
+
+  return {
+    ...article,
+    language: 'en',
+    title: article.title_en?.trim() || fallback?.title_en || article.title,
+    shoulder:
+      article.shoulder_en?.trim() || fallback?.shoulder_en || article.shoulder,
+    excerpt:
+      article.excerpt_en?.trim() || fallback?.excerpt_en || article.excerpt,
+    content:
+      article.content_en?.trim() || fallback?.content_en || article.content,
+    cover_image_caption:
+      article.cover_image_caption_en?.trim() ||
+      fallback?.cover_image_caption_en ||
+      article.cover_image_caption,
+    author_name:
+      article.author_name_en?.trim() ||
+      fallback?.author_name_en ||
+      article.author_name,
+  };
+}
+
+export function getCategoryName(
+  category: Category | null | undefined,
+  lang: LanguageFilter
+): string {
   if (!category) return lang === 'bn' ? 'সংবাদ' : 'News';
   if (lang === 'bn') return category.name_bn;
   return category.name_en;
 }
 
-export function getCategoryBilingualLabel(category: Category, lang: LanguageFilter): string {
+export function getCategoryBilingualLabel(
+  category: Category,
+  lang: LanguageFilter
+): string {
   if (lang === 'bn') return category.name_bn;
   return category.name_en;
 }

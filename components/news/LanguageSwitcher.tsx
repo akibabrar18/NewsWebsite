@@ -10,10 +10,9 @@ interface LanguageSwitcherProps {
   currentLang: LanguageFilter;
 }
 
-const OPTIONS: Array<{ value: LanguageFilter; label: string; ariaLabel: string }> = [
-  { value: 'all', label: 'All', ariaLabel: 'All editions' },
-  { value: 'en', label: 'EN', ariaLabel: 'English edition' },
-  { value: 'bn', label: 'বাংলা', ariaLabel: 'Bangla edition' },
+const OPTIONS: Array<{ value: 'en' | 'bn'; label: string; ariaLabel: string }> = [
+  { value: 'en', label: 'EN', ariaLabel: 'Switch to English' },
+  { value: 'bn', label: 'বাংলা', ariaLabel: 'বাংলায় পড়ুন' },
 ];
 
 export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
@@ -21,34 +20,28 @@ export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
-  const [optimisticLang, setOptimisticLang] = useState<LanguageFilter>(currentLang);
+  const normalized: 'en' | 'bn' = currentLang === 'bn' ? 'bn' : 'en';
+  const [optimisticLang, setOptimisticLang] = useState<'en' | 'bn'>(normalized);
 
   useEffect(() => {
-    setOptimisticLang(currentLang);
-  }, [currentLang]);
+    setOptimisticLang(normalized);
+  }, [normalized]);
 
-  const buildUrl = (next: LanguageFilter) => {
+  const buildUrl = (next: 'en' | 'bn') => {
     const params = new URLSearchParams(searchParams.toString());
-    if (next === 'all') {
-      params.delete('lang');
-    } else {
-      params.set('lang', next);
-    }
+    params.set('lang', next);
     const qs = params.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   };
 
-  // Warm Next.js Router Cache for all language variants so switching is instant
+  // Prefetch the alternate language variant so switching is instantaneous
   useEffect(() => {
-    for (const opt of OPTIONS) {
-      if (opt.value !== currentLang) {
-        router.prefetch(buildUrl(opt.value));
-      }
-    }
+    const other = normalized === 'bn' ? 'en' : 'bn';
+    router.prefetch(buildUrl(other));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, currentLang]);
+  }, [pathname, normalized]);
 
-  const handleSelect = (next: LanguageFilter) => {
+  const handleSelect = (next: 'en' | 'bn') => {
     if (next === optimisticLang) return;
     setOptimisticLang(next);
     document.cookie = `${LANG_COOKIE_NAME}=${next}; path=/; max-age=31536000; SameSite=Lax`;
@@ -62,7 +55,7 @@ export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
   return (
     <div
       role="group"
-      aria-label="Edition language"
+      aria-label="Language switcher"
       aria-busy={isPending}
       className="inline-flex min-h-[44px] items-center rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface-muted)] p-1"
     >
@@ -77,7 +70,7 @@ export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
             onMouseEnter={() => router.prefetch(buildUrl(opt.value))}
             onClick={() => handleSelect(opt.value)}
             className={cn(
-              'inline-flex min-h-[36px] min-w-[40px] items-center justify-center rounded px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tt-ring)]',
+              'inline-flex min-h-[36px] min-w-[44px] items-center justify-center rounded px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tt-ring)]',
               active
                 ? 'bg-[#050D1D] text-white dark:bg-[#F5F7FA] dark:text-[#050D1D]'
                 : 'text-[var(--tt-text-muted)] hover:text-[var(--tt-primary)]'
