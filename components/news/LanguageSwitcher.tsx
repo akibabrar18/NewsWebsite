@@ -70,10 +70,10 @@ export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
             onMouseEnter={() => router.prefetch(buildUrl(opt.value))}
             onClick={() => handleSelect(opt.value)}
             className={cn(
-              'inline-flex min-h-[36px] min-w-[44px] items-center justify-center rounded px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tt-ring)]',
+              'inline-flex min-h-[36px] min-w-[44px] cursor-pointer items-center justify-center rounded px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tt-ring)]',
               active
-                ? 'bg-[#050D1D] text-white dark:bg-[#F5F7FA] dark:text-[#050D1D]'
-                : 'text-[var(--tt-text-muted)] hover:text-[var(--tt-primary)]'
+                ? 'bg-[#050D1D] text-white hover:bg-[#13223D] dark:bg-[#F5F7FA] dark:text-[#050D1D] dark:hover:bg-white'
+                : 'text-[var(--tt-text-muted)] hover:bg-[#D62027] hover:text-white'
             )}
           >
             {opt.label}
