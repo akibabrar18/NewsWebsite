@@ -36,14 +36,14 @@ export function ArticleReaderBody({
 
   useEffect(() => {
     setShareUrl(window.location.href);
-    // Increment article view count once per page load
-    fetch('/api/views', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug }),
-    }).catch(() => {
-      // Ignore view counter errors silently
-    });
+    const timer = setTimeout(() => {
+      fetch('/api/views', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+      }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
   }, [slug]);
 
   const handleCopy = async () => {
@@ -61,17 +61,18 @@ export function ArticleReaderBody({
 
   return (
     <div>
-      {/* Reader Toolbar: Font Size + Social Share */}
-      <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-neutral-200 py-3 dark:border-neutral-800">
+      {/* Reader Toolbar: Font Size + Social Share (all >=44px touch targets) */}
+      <div className="my-6 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--tt-border)] py-3">
         <div className="flex items-center gap-2">
-          <span className="font-ui-meta text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          <span className="text-xs font-medium text-[var(--tt-text-muted)]">
             {language === 'en' ? 'Text size:' : 'ফন্ট সাইজ:'}
           </span>
           <button
             type="button"
             onClick={() => setSizeIndex((i) => Math.max(0, i - 1))}
             disabled={sizeIndex === 0}
-            className="font-ui-meta rounded border border-neutral-300 px-2.5 py-1 text-xs font-bold text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            aria-label="Decrease text size"
+            className="tt-btn tt-btn-secondary min-w-[44px] px-3"
           >
             A-
           </button>
@@ -81,14 +82,15 @@ export function ArticleReaderBody({
               setSizeIndex((i) => Math.min(FONT_SIZES.length - 1, i + 1))
             }
             disabled={sizeIndex === FONT_SIZES.length - 1}
-            className="font-ui-meta rounded border border-neutral-300 px-2.5 py-1 text-xs font-bold text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            aria-label="Increase text size"
+            className="tt-btn tt-btn-secondary min-w-[44px] px-3"
           >
             A+
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+          <span className="inline-flex items-center gap-1 text-xs text-[var(--tt-text-muted)]">
             <Share2 className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{ui.shareLabel}:</span>
           </span>
@@ -97,7 +99,7 @@ export function ArticleReaderBody({
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-ui-meta rounded bg-[#1877F2] px-2.5 py-1 text-xs font-semibold text-white transition hover:opacity-90"
+            className="tt-btn bg-[#1877F2] text-white hover:opacity-90"
           >
             Facebook
           </a>
@@ -105,7 +107,7 @@ export function ArticleReaderBody({
             href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-ui-meta rounded bg-neutral-900 px-2.5 py-1 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-neutral-700"
+            className="tt-btn bg-[#050D1D] text-white hover:opacity-90 dark:bg-white/15"
           >
             X
           </a>
@@ -113,23 +115,23 @@ export function ArticleReaderBody({
             href={`https://wa.me/?text=${encodedTitle}%20${encodedUrl}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-ui-meta rounded bg-[#25D366] px-2.5 py-1 text-xs font-semibold text-white transition hover:opacity-90"
+            className="tt-btn bg-[#15803D] text-white hover:opacity-90"
           >
             WhatsApp
           </a>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="tt-btn tt-btn-secondary"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-green-600" />
+                <Check className="h-4 w-4 text-emerald-600" />
                 <span>{ui.copied}</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-4 w-4" />
                 <span>{ui.copyLink}</span>
               </>
             )}
@@ -139,17 +141,18 @@ export function ArticleReaderBody({
 
       {/* Article Prose */}
       <div
-        className={`prose prose-neutral max-w-none dark:prose-invert prose-headings:font-bold prose-headings:leading-[1.45] prose-p:leading-[1.85] prose-blockquote:border-l-red-600 prose-blockquote:bg-neutral-100/70 prose-blockquote:py-2 prose-blockquote:px-4 dark:prose-blockquote:bg-neutral-900/70 prose-a:text-red-600 font-editorial ${FONT_SIZES[sizeIndex]}`}
+        className={`prose prose-neutral max-w-none dark:prose-invert prose-headings:font-bold prose-headings:leading-[1.42] prose-p:leading-[1.82] prose-blockquote:border-l-[#D62027] prose-blockquote:bg-[var(--tt-surface-muted)] prose-blockquote:py-2 prose-blockquote:px-4 prose-a:text-[var(--tt-accent-text)] font-editorial ${FONT_SIZES[sizeIndex]}`}
         dangerouslySetInnerHTML={{ __html: contentHtml }}
       />
 
       {/* Optional YouTube Multimedia Embed */}
       {embedUrl && (
-        <div className="mt-8 overflow-hidden rounded-sm border border-neutral-200 bg-black dark:border-neutral-800">
+        <div className="mt-8 overflow-hidden rounded-md border border-[var(--tt-border)] bg-black">
           <div className="aspect-video w-full">
             <iframe
               src={embedUrl}
               title={title}
+              loading="lazy"
               className="h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen

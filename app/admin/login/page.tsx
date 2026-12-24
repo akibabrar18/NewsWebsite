@@ -3,9 +3,10 @@
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { AlertCircle, ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Lock } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { BrandLogo } from '@/components/news/BrandLogo';
 
 function LoginFormInner() {
   const searchParams = useSearchParams();
@@ -72,16 +73,11 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#faf9f6] px-4 py-12 dark:bg-[#0f1115]">
-      <div className="w-full max-w-md rounded-lg border border-neutral-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-[#141821]">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-600/10 text-red-600 dark:bg-red-500/20 dark:text-red-400">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <h1 className="bn-headline text-2xl font-bold text-neutral-950 dark:text-white">
-            দৈনিক বাংলা ক্রনিকল
-          </h1>
-          <p className="font-ui-meta mt-1 text-xs font-semibold uppercase tracking-widest text-neutral-500">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--tt-bg)] px-4 py-12">
+      <div className="w-full max-w-md rounded-lg border border-[var(--tt-border)] bg-[var(--tt-surface)] p-8 shadow-sm">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <BrandLogo surface="auto" variant="compact" />
+          <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-[var(--tt-text-muted)]">
             Newsroom Admin Login
           </p>
         </div>
@@ -117,8 +113,8 @@ function LoginFormInner() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="editor@banglachronicle.com"
-                className="mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                placeholder="editor@thetelecast.com"
+                className="mt-1.5 h-[44px] w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3.5 text-sm text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--tt-accent)]/25"
               />
             </div>
 
@@ -136,14 +132,14 @@ function LoginFormInner() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="mt-1.5 w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                className="mt-1.5 h-[44px] w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] px-3.5 text-sm text-[var(--tt-text)] focus:border-[var(--tt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--tt-accent)]/25"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="font-ui-meta flex w-full items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+              className="tt-btn tt-btn-primary w-full"
             >
               <Lock className="h-4 w-4" />
               <span>{loading ? 'Signing in...' : 'Sign In to Newsroom'}</span>

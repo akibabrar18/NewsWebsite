@@ -3,10 +3,10 @@ import { Database, KeyRound, Terminal } from 'lucide-react';
 export function SetupRequiredNotice() {
   return (
     <div className="mx-auto my-12 max-w-3xl rounded-lg border border-neutral-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-[#141821]">
-      <div className="flex items-center gap-3 text-red-600">
+      <div className="flex items-center gap-3 text-[var(--tt-accent-text)]">
         <Database className="h-6 w-6" />
-        <span className="font-ui-meta text-xs font-bold uppercase tracking-widest">
-          First-Time Setup Required
+        <span className="text-xs font-bold uppercase tracking-widest">
+          The Telecast — First-Time Setup
         </span>
       </div>
 

@@ -11,8 +11,6 @@ import {
 import { getUIStrings } from '@/lib/i18n';
 import { resolveServerLanguage } from '@/lib/i18n-server';
 
-export const dynamic = 'force-dynamic';
-
 interface SearchPageProps {
   searchParams: Promise<{ q?: string; lang?: string; page?: string }>;
 }
@@ -43,47 +41,53 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-        <div className="mb-8 rounded-sm border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-[#141821]">
-          <h1 className="bn-headline text-2xl font-bold text-neutral-950 dark:text-white">
-            {lang === 'en' ? 'Search News Archive' : 'সংবাদ অনুসন্ধান'}
+        <div className="mb-8 rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)] p-6">
+          <h1 className="bn-headline text-2xl font-bold text-[var(--tt-primary)]">
+            {lang === 'bn' ? 'সংবাদ অনুসন্ধান' : 'Search The Telecast Archive'}
           </h1>
 
-          <form action="/search" method="GET" className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <form
+            action="/search"
+            method="GET"
+            className="mt-4 flex flex-col gap-3 sm:flex-row"
+          >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-[var(--tt-text-muted)]"
+              >
+                <Search className="h-4 w-4" />
+              </span>
               <input
-                type="text"
+                type="search"
                 name="q"
                 defaultValue={query}
                 placeholder={ui.searchPlaceholder}
-                className="w-full rounded-md border border-neutral-300 bg-neutral-50 py-2.5 pl-10 pr-4 text-sm text-neutral-900 focus:border-red-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                className="h-[44px] w-full rounded-md border border-[var(--tt-border)] bg-[var(--tt-bg)] pl-11 pr-4 text-sm text-[var(--tt-text)] placeholder:text-[var(--tt-text-muted)] focus:border-[var(--tt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--tt-accent)]/25"
               />
             </div>
             {lang !== 'all' && <input type="hidden" name="lang" value={lang} />}
-            <button
-              type="submit"
-              className="rounded-md bg-red-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
-            >
+            <button type="submit" className="tt-btn tt-btn-primary">
               {ui.searchButton}
             </button>
           </form>
 
           {query && (
-            <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
-              {lang === 'en'
-                ? `Found ${result.total} result(s) for "${query}"`
-                : `"${query}" এর জন্য ${result.total}টি সংবাদ পাওয়া গেছে`}
+            <p className="mt-3 text-xs text-[var(--tt-text-muted)]">
+              {lang === 'bn'
+                ? `"${query}" এর জন্য ${result.total}টি সংবাদ পাওয়া গেছে`
+                : `Found ${result.total} result(s) for "${query}"`}
             </p>
           )}
         </div>
 
         {result.articles.length === 0 ? (
-          <div className="rounded-sm border border-neutral-200 bg-white p-12 text-center text-neutral-500 dark:border-neutral-800 dark:bg-[#141821]">
+          <div className="rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)] p-12 text-center text-[var(--tt-text-muted)]">
             {ui.noArticlesFound}
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {result.articles.map((article) => (
                 <NewsCard
                   key={article.id}
@@ -96,25 +100,25 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             </div>
 
             {totalPages > 1 && (
-              <div className="mt-10 flex items-center justify-center gap-3">
+              <div className="mt-8 flex items-center justify-center gap-3">
                 {page > 1 && (
                   <Link
                     href={`/search?q=${encodeURIComponent(query)}&page=${page - 1}${lang !== 'all' ? `&lang=${lang}` : ''}`}
-                    className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                    className="tt-btn tt-btn-secondary"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     {ui.previous}
                   </Link>
                 )}
 
-                <span className="font-ui-meta text-xs font-semibold text-neutral-500">
+                <span className="text-xs font-semibold text-[var(--tt-text-muted)]">
                   {page} / {totalPages}
                 </span>
 
                 {page < totalPages && (
                   <Link
                     href={`/search?q=${encodeURIComponent(query)}&page=${page + 1}${lang !== 'all' ? `&lang=${lang}` : ''}`}
-                    className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                    className="tt-btn tt-btn-secondary"
                   >
                     {ui.next}
                     <ChevronRight className="h-4 w-4" />

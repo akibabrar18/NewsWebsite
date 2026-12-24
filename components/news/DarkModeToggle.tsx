@@ -29,12 +29,12 @@ export function DarkModeToggle() {
       onClick={toggle}
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={dark ? 'Light Mode' : 'Dark Mode'}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-700 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+      className="tt-btn-icon"
     >
       {mounted ? (
-        dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
+        dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />
       ) : (
-        <Moon className="h-4 w-4 opacity-50" />
+        <Moon className="h-[18px] w-[18px] opacity-50" />
       )}
     </button>
   );

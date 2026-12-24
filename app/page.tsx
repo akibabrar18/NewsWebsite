@@ -8,8 +8,6 @@ import { getHomePageData } from '@/lib/queries';
 import { getUIStrings } from '@/lib/i18n';
 import { resolveServerLanguage } from '@/lib/i18n-server';
 
-export const dynamic = 'force-dynamic';
-
 interface HomePageProps {
   searchParams: Promise<{ lang?: string }>;
 }
@@ -32,11 +30,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {!data.configured ? (
           <SetupRequiredNotice />
         ) : !data.leadArticle ? (
-          <div className="my-12 rounded-sm border border-neutral-200 bg-white p-12 text-center dark:border-neutral-800 dark:bg-[#141821]">
-            <p className="text-lg font-semibold text-neutral-800 dark:text-neutral-200">
+          <div className="my-12 rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)] p-12 text-center">
+            <p className="text-lg font-semibold text-[var(--tt-primary)]">
               {ui.noArticlesFound}
             </p>
-            <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+            <p className="mt-2 text-sm text-[var(--tt-text-muted)]">
               Run <code>supabase/seed.sql</code> or publish stories from{' '}
               <code>/admin</code>.
             </p>
@@ -47,7 +45,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               {/* Left/Center 8 cols: Lead + Sub-lead Grid */}
               <div className="lg:col-span-8">
-                <NewsCard article={data.leadArticle} lang={lang} variant="lead" />
+                <NewsCard
+                  article={data.leadArticle}
+                  lang={lang}
+                  variant="lead"
+                  priority
+                />
 
                 {data.featuredArticles.length > 0 && (
                   <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

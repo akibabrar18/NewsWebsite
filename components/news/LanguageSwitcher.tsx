@@ -9,10 +9,10 @@ interface LanguageSwitcherProps {
   currentLang: LanguageFilter;
 }
 
-const OPTIONS: Array<{ value: LanguageFilter; label: string }> = [
-  { value: 'all', label: 'সব / All' },
-  { value: 'bn', label: 'বাংলা' },
-  { value: 'en', label: 'English' },
+const OPTIONS: Array<{ value: LanguageFilter; label: string; ariaLabel: string }> = [
+  { value: 'all', label: 'All', ariaLabel: 'All editions' },
+  { value: 'en', label: 'EN', ariaLabel: 'English edition' },
+  { value: 'bn', label: 'বাংলা', ariaLabel: 'Bangla edition' },
 ];
 
 export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
@@ -37,7 +37,7 @@ export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
     <div
       role="group"
       aria-label="Edition language"
-      className="inline-flex items-center rounded-md border border-neutral-200 bg-neutral-100/80 p-0.5 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+      className="inline-flex min-h-[44px] items-center rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface-muted)] p-1"
     >
       {OPTIONS.map((opt) => {
         const active = currentLang === opt.value;
@@ -45,12 +45,14 @@ export function LanguageSwitcher({ currentLang }: LanguageSwitcherProps) {
           <button
             key={opt.value}
             type="button"
+            aria-pressed={active}
+            aria-label={opt.ariaLabel}
             onClick={() => handleSelect(opt.value)}
             className={cn(
-              'rounded px-2.5 py-1 font-medium transition',
+              'inline-flex min-h-[36px] min-w-[40px] items-center justify-center rounded px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tt-ring)]',
               active
-                ? 'bg-red-600 text-white shadow-xs'
-                : 'text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white'
+                ? 'bg-[#050D1D] text-white dark:bg-[#F5F7FA] dark:text-[#050D1D]'
+                : 'text-[var(--tt-text-muted)] hover:text-[var(--tt-primary)]'
             )}
           >
             {opt.label}

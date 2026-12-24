@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { DarkModeToggle } from '@/components/news/DarkModeToggle';
+import { BrandLogo } from '@/components/news/BrandLogo';
 
 interface AdminShellProps {
   userEmail: string;
@@ -85,12 +86,10 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
     <div className="flex min-h-screen bg-[#f5f5f4] dark:bg-[#0d1016]">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#141821] lg:flex">
-        <div className="border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
+        <div className="border-b border-[var(--tt-border)] px-4 py-4">
           <Link href="/admin" className="block">
-            <span className="bn-headline text-lg font-bold text-neutral-950 dark:text-white">
-              দৈনিক বাংলা ক্রনিকল
-            </span>
-            <p className="font-ui-meta text-[11px] font-semibold uppercase tracking-widest text-red-600">
+            <BrandLogo surface="auto" variant="compact" />
+            <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--tt-accent-text)]">
               Newsroom CMS
             </p>
           </Link>

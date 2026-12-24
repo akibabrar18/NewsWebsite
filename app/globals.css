@@ -4,48 +4,62 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  /* Typography */
   --font-serif-editorial: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, "Times New Roman", serif;
   --font-bengali: var(--font-noto-serif-bengali), var(--font-noto-serif), Georgia, serif;
-  --font-ui: var(--font-plus-jakarta-sans), var(--font-noto-serif-bengali), system-ui, sans-serif;
+  --font-ui: var(--font-plus-jakarta-sans), var(--font-noto-serif-bengali), system-ui, -apple-system, sans-serif;
 
-  --color-paper: #faf9f6;
-  --color-paper-dark: #0f1115;
-  --color-ink: #141414;
-  --color-ink-dark: #f3f4f6;
-  --color-crimson: #dc2626;
-  --color-crimson-dark: #b91c1c;
+  /* The Telecast Brand Color Tokens */
+  --color-brand-primary: #050D1D;
+  --color-brand-accent: #D62027;
+  --color-brand-accent-hover: #B0191F;
+  --color-brand-bg: #FDFDFD;
+  --color-brand-text: #1A1A1A;
+  --color-brand-border: #D9DCE1;
 }
 
 :root {
-  --bg-canvas: #faf9f6;
-  --bg-surface: #ffffff;
-  --text-primary: #141414;
-  --text-muted: #525252;
-  --border-hairline: #e5e5e5;
+  --tt-primary: #050D1D;
+  --tt-accent: #D62027;
+  --tt-accent-hover: #B0191F;
+  --tt-accent-text: #D62027;
+  --tt-bg: #FDFDFD;
+  --tt-surface: #FFFFFF;
+  --tt-surface-muted: #F4F5F7;
+  --tt-text: #1A1A1A;
+  --tt-text-muted: #4B5563;
+  --tt-border: #D9DCE1;
+  --tt-ring: #D62027;
 }
 
 .dark {
-  --bg-canvas: #0f1115;
-  --bg-surface: #161920;
-  --text-primary: #f3f4f6;
-  --text-muted: #a3a3a3;
-  --border-hairline: #262a33;
+  --tt-primary: #F5F7FA;
+  --tt-accent: #D62027;
+  --tt-accent-hover: #E12D34;
+  --tt-accent-text: #F25C62;
+  --tt-bg: #050D1D;
+  --tt-surface: #0B1528;
+  --tt-surface-muted: #111F38;
+  --tt-text: #F4F5F7;
+  --tt-text-muted: #A9B4C7;
+  --tt-border: #22314B;
+  --tt-ring: #F25C62;
 }
 
 html {
-  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+  font-family: var(--font-plus-jakarta-sans), var(--font-noto-serif-bengali), system-ui, sans-serif;
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+  background-color: var(--tt-bg);
+  color: var(--tt-text);
+  font-family: var(--font-plus-jakarta-sans), var(--font-noto-serif-bengali), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Prevent Bangla matra/vowel-sign clipping on headlines and tight UI */
+/* Readable serif for headlines & article body; clean sans-serif for interface */
 .font-editorial {
   font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
 }
@@ -59,13 +73,95 @@ body {
 }
 
 .bn-headline {
-  line-height: 1.45;
-  padding-top: 0.08em;
-  padding-bottom: 0.08em;
+  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+  line-height: 1.42;
+  padding-top: 0.06em;
+  padding-bottom: 0.06em;
 }
 
 .bn-body {
-  line-height: 1.85;
+  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+  line-height: 1.82;
+}
+
+/* Unified Button Primitives (in @layer components so Tailwind responsive utilities like hidden/md:hidden always win) */
+@layer components {
+  .tt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+  }
+
+  .tt-btn:focus-visible {
+    outline: 2px solid var(--tt-ring);
+    outline-offset: 2px;
+  }
+
+  .tt-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .tt-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .tt-btn-primary {
+    background-color: var(--tt-accent);
+    color: #FFFFFF;
+    border: 1px solid var(--tt-accent);
+  }
+
+  .tt-btn-primary:hover:not(:disabled) {
+    background-color: var(--tt-accent-hover);
+    border-color: var(--tt-accent-hover);
+  }
+
+  .tt-btn-secondary {
+    background-color: var(--tt-surface);
+    color: var(--tt-primary);
+    border: 1px solid var(--tt-border);
+  }
+
+  .tt-btn-secondary:hover:not(:disabled) {
+    background-color: var(--tt-surface-muted);
+    border-color: var(--tt-primary);
+  }
+
+  .tt-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--tt-border);
+    background-color: var(--tt-surface);
+    color: var(--tt-primary);
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    cursor: pointer;
+  }
+
+  .tt-btn-icon:hover:not(:disabled) {
+    background-color: var(--tt-surface-muted);
+    border-color: var(--tt-primary);
+  }
+
+  .tt-btn-icon:focus-visible {
+    outline: 2px solid var(--tt-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Breaking news ticker smooth marquee */
@@ -81,11 +177,28 @@ body {
 .animate-breaking-marquee {
   display: flex;
   width: max-content;
-  animation: breaking-marquee 42s linear infinite;
+  animation: breaking-marquee 44s linear infinite;
 }
 
 .animate-breaking-marquee:hover {
   animation-play-state: paused;
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-breaking-marquee {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /* TipTap rich text editor styling */
@@ -97,7 +210,7 @@ body {
 }
 
 .ProseMirror p.is-editor-empty:first-child::before {
-  color: #9ca3af;
+  color: #6b7280;
   content: attr(data-placeholder);
   float: left;
   height: 0;

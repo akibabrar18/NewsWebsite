@@ -24,15 +24,21 @@ export function LatestMostReadSidebar({
   const items = tab === 'latest' ? latestArticles : mostReadArticles;
 
   return (
-    <aside className="rounded-sm border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#141821]">
-      <div className="grid grid-cols-2 border-b border-neutral-200 dark:border-neutral-800">
+    <aside className="rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)]">
+      <div
+        role="tablist"
+        aria-label="Latest and most read stories"
+        className="grid grid-cols-2 border-b border-[var(--tt-border)]"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={tab === 'latest'}
           onClick={() => setTab('latest')}
-          className={`flex items-center justify-center gap-1.5 py-3 text-sm font-bold transition ${
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 px-3 text-sm font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--tt-ring)] ${
             tab === 'latest'
-              ? 'border-b-2 border-red-600 bg-red-50/40 text-red-700 dark:bg-red-950/20 dark:text-red-400'
-              : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+              ? 'border-b-2 border-[#D62027] bg-[var(--tt-surface-muted)] text-[var(--tt-accent-text)]'
+              : 'text-[var(--tt-text-muted)] hover:text-[var(--tt-primary)]'
           }`}
         >
           <Clock className="h-4 w-4" />
@@ -41,11 +47,13 @@ export function LatestMostReadSidebar({
 
         <button
           type="button"
+          role="tab"
+          aria-selected={tab === 'mostRead'}
           onClick={() => setTab('mostRead')}
-          className={`flex items-center justify-center gap-1.5 py-3 text-sm font-bold transition ${
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 px-3 text-sm font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--tt-ring)] ${
             tab === 'mostRead'
-              ? 'border-b-2 border-red-600 bg-red-50/40 text-red-700 dark:bg-red-950/20 dark:text-red-400'
-              : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+              ? 'border-b-2 border-[#D62027] bg-[var(--tt-surface-muted)] text-[var(--tt-accent-text)]'
+              : 'text-[var(--tt-text-muted)] hover:text-[var(--tt-primary)]'
           }`}
         >
           <Flame className="h-4 w-4" />
@@ -53,9 +61,9 @@ export function LatestMostReadSidebar({
         </button>
       </div>
 
-      <div className="scrollbar-thin max-h-[600px] divide-y divide-neutral-200 overflow-y-auto px-4 dark:divide-neutral-800">
+      <div className="scrollbar-thin max-h-[600px] divide-y divide-[var(--tt-border)] overflow-y-auto px-4">
         {items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-neutral-500">
+          <p className="py-8 text-center text-sm text-[var(--tt-text-muted)]">
             {ui.noArticlesFound}
           </p>
         ) : (
@@ -63,16 +71,16 @@ export function LatestMostReadSidebar({
             <Link
               key={article.id}
               href={`/news/${article.slug}`}
-              className="group flex items-start gap-3 py-3.5"
+              className="group flex items-start gap-3 py-3"
             >
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-neutral-100 text-xs font-bold text-neutral-700 group-hover:bg-red-600 group-hover:text-white dark:bg-neutral-800 dark:text-neutral-300">
-                {lang === 'en' ? idx + 1 : toBanglaDigits(idx + 1)}
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-[var(--tt-surface-muted)] text-xs font-bold text-[var(--tt-primary)] transition-colors duration-150 group-hover:bg-[#D62027] group-hover:text-white">
+                {lang === 'bn' ? toBanglaDigits(idx + 1) : idx + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <h4 className="bn-headline text-[14.5px] font-semibold text-neutral-900 transition group-hover:text-red-700 dark:text-neutral-100 dark:group-hover:text-red-400">
+                <h4 className="bn-headline text-[14.5px] font-semibold text-[var(--tt-primary)] transition-colors duration-150 group-hover:text-[var(--tt-accent-text)]">
                   {article.title}
                 </h4>
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                <p className="mt-1 text-xs text-[var(--tt-text-muted)]">
                   {formatRelativeTime(
                     article.published_at || article.created_at,
                     article.language

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, Clock, Eye, Tag, User } from 'lucide-react';
@@ -21,8 +22,6 @@ import {
   toBanglaDigits,
 } from '@/lib/utils';
 
-export const dynamic = 'force-dynamic';
-
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ lang?: string }>;
@@ -44,6 +43,7 @@ export async function generateMetadata({
     title: article.title,
     description: article.excerpt,
     openGraph: {
+      siteName: 'The Telecast',
       title: article.title,
       description: article.excerpt,
       type: 'article',
@@ -51,13 +51,15 @@ export async function generateMetadata({
       authors: [article.author_name],
       images: article.cover_image_url
         ? [{ url: article.cover_image_url, alt: article.title }]
-        : undefined,
+        : [{ url: '/brand/logo-light.png', alt: 'The Telecast' }],
     },
     twitter: {
       card: 'summary_large_image',
       title: article.title,
       description: article.excerpt,
-      images: article.cover_image_url ? [article.cover_image_url] : undefined,
+      images: article.cover_image_url
+        ? [article.cover_image_url]
+        : ['/brand/logo-light.png'],
     },
   };
 }
@@ -102,9 +104,9 @@ export default async function ArticleDetailPage({
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400"
+          className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-[var(--tt-text-muted)]"
         >
-          <Link href="/" className="hover:text-red-600">
+          <Link href="/" className="hover:text-[var(--tt-accent-text)]">
             {ui.home}
           </Link>
           {article.category && (
@@ -112,7 +114,7 @@ export default async function ArticleDetailPage({
               <ChevronRight className="h-3.5 w-3.5" />
               <Link
                 href={`/category/${article.category.slug}`}
-                className="font-semibold text-neutral-700 hover:text-red-600 dark:text-neutral-300"
+                className="font-semibold text-[var(--tt-primary)] hover:text-[var(--tt-accent-text)]"
               >
                 {categoryName}
               </Link>
@@ -120,27 +122,27 @@ export default async function ArticleDetailPage({
           )}
         </nav>
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Main Article Column (8 cols) */}
           <article className="lg:col-span-8">
             {article.shoulder && (
-              <p className="text-sm font-bold text-red-600 dark:text-red-400">
+              <p className="text-sm font-bold text-[var(--tt-accent-text)]">
                 {article.shoulder}
               </p>
             )}
 
-            <h1 className="bn-headline mt-2 text-2xl font-bold text-neutral-950 dark:text-white sm:text-3xl lg:text-[2.25rem]">
+            <h1 className="bn-headline mt-2 text-2xl font-bold text-[var(--tt-primary)] sm:text-3xl lg:text-[2.25rem]">
               {article.title}
             </h1>
 
-            <p className="bn-body mt-3 text-lg text-neutral-600 dark:text-neutral-300">
+            <p className="bn-body mt-3 text-lg text-[var(--tt-text-muted)]">
               {article.excerpt}
             </p>
 
             {/* Author & Publish Metadata */}
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-600 dark:text-neutral-400">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-neutral-900 dark:text-neutral-100">
-                <User className="h-3.5 w-3.5 text-red-600" />
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--tt-text-muted)]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--tt-primary)]">
+                <User className="h-3.5 w-3.5 text-[var(--tt-accent-text)]" />
                 {article.author_name}
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -160,18 +162,23 @@ export default async function ArticleDetailPage({
               </span>
             </div>
 
-            {/* Cover Image */}
+            {/* Cover Image (LCP Priority with Next/Image) */}
             {article.cover_image_url && (
               <figure className="mt-6">
-                <div className="overflow-hidden rounded-sm bg-neutral-200 dark:bg-neutral-800">
-                  <img
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm bg-[var(--tt-surface-muted)]">
+                  <Image
                     src={article.cover_image_url}
                     alt={article.title}
-                    className="max-h-[520px] w-full object-cover"
+                    fill
+                    priority
+                    fetchPriority="high"
+                    quality={78}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 66vw, 820px"
+                    className="object-cover"
                   />
                 </div>
                 {article.cover_image_caption && (
-                  <figcaption className="mt-2 border-l-2 border-red-600 pl-3 text-xs text-neutral-500 dark:text-neutral-400">
+                  <figcaption className="mt-2 border-l-2 border-[#D62027] pl-3 text-xs text-[var(--tt-text-muted)]">
                     {article.cover_image_caption}
                   </figcaption>
                 )}
@@ -189,13 +196,13 @@ export default async function ArticleDetailPage({
 
             {/* Tags */}
             {article.tags && article.tags.length > 0 && (
-              <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-                <Tag className="h-4 w-4 text-neutral-400" />
+              <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[var(--tt-border)] pt-4">
+                <Tag className="h-4 w-4 text-[var(--tt-text-muted)]" />
                 {article.tags.map((tag) => (
                   <Link
                     key={tag}
                     href={`/search?q=${encodeURIComponent(tag)}`}
-                    className="rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700 transition hover:border-red-600 hover:text-red-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
+                    className="inline-flex min-h-[36px] items-center rounded-full border border-[var(--tt-border)] bg-[var(--tt-surface-muted)] px-3 text-xs font-medium text-[var(--tt-primary)] transition-colors duration-150 hover:border-[#D62027] hover:text-[var(--tt-accent-text)]"
                   >
                     #{tag}
                   </Link>
@@ -205,8 +212,8 @@ export default async function ArticleDetailPage({
 
             {/* Related News Grid */}
             {relatedArticles.length > 0 && (
-              <section className="mt-12 border-t-2 border-neutral-900 pt-6 dark:border-neutral-200">
-                <h2 className="bn-headline mb-5 text-xl font-bold text-neutral-950 dark:text-white">
+              <section className="mt-12 border-t-2 border-[var(--tt-primary)] pt-6">
+                <h2 className="bn-headline mb-6 text-xl font-bold text-[var(--tt-primary)]">
                   {ui.relatedNews}
                 </h2>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -225,9 +232,9 @@ export default async function ArticleDetailPage({
 
           {/* Right Sidebar: Latest News (4 cols) */}
           <aside className="lg:col-span-4">
-            <div className="sticky top-20 rounded-sm border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-[#141821]">
-              <h2 className="mb-4 flex items-center gap-2 border-b border-neutral-200 pb-3 text-lg font-bold text-neutral-950 dark:border-neutral-800 dark:text-white">
-                <span className="h-5 w-1.5 bg-red-600" />
+            <div className="sticky top-20 rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface)] p-4 sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 border-b border-[var(--tt-border)] pb-3 text-lg font-bold text-[var(--tt-primary)]">
+                <span className="h-5 w-1.5 bg-[#D62027]" />
                 {ui.latest}
               </h2>
               <div>
