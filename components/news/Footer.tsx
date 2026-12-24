@@ -13,7 +13,7 @@ export function Footer({ categories, lang }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t-4 border-[#D62027] bg-[var(--tt-surface-muted)] text-[var(--tt-text)] dark:bg-[#050D1D] dark:text-[#F4F5F7]">
+    <footer className="mt-16 border-t-4 border-[#D62027] bg-[var(--tt-surface-muted)] pb-14 text-[var(--tt-text)] dark:bg-[#050D1D] dark:text-[#F4F5F7]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           {/* Masthead & About (auto switches navy-black logo in light mode, off-white + red flag in dark mode) */}
