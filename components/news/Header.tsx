@@ -8,7 +8,6 @@ import {
   Menu,
   Radio,
   Search,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import type { ArticleWithCategory, Category, LanguageFilter } from '@/types/news';
@@ -221,15 +220,6 @@ export function Header({
               <div className="hidden sm:inline-flex">
                 <DarkModeToggle />
               </div>
-
-              {/* Admin Portal Button (md+) */}
-              <Link
-                href="/admin"
-                className="tt-btn tt-btn-secondary hidden md:inline-flex"
-              >
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-                <span>{ui.adminPortal}</span>
-              </Link>
 
               {/* Compact Search Toggle for Mobile & Tablet (<lg) */}
               <button
@@ -470,16 +460,11 @@ export function Header({
               ))}
             </div>
 
-            <div className="flex items-center gap-2 border-t border-[var(--tt-border)] pt-3">
+            <div className="flex items-center justify-between border-t border-[var(--tt-border)] pt-3">
+              <span className="text-xs font-medium text-[var(--tt-text-muted)]">
+                {lang === 'bn' ? 'থিম পরিবর্তন' : 'Appearance'}
+              </span>
               <DarkModeToggle />
-              <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="tt-btn tt-btn-primary flex-1"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                <span>{ui.adminPortal}</span>
-              </Link>
             </div>
           </div>
         </div>

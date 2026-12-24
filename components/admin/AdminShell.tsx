@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   ExternalLink,
   FilePlus2,
@@ -12,6 +12,7 @@ import {
   Megaphone,
   Menu,
   Newspaper,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -30,21 +31,21 @@ const NAV_ITEMS = [
   { href: '/admin/articles/new', label: 'Add News', icon: FilePlus2, exact: true },
   { href: '/admin/categories', label: 'Categories', icon: FolderTree, exact: false },
   { href: '/admin/ads', label: 'Ads Manager', icon: Megaphone, exact: false },
+  { href: '/admin/security', label: 'Security & 2FA', icon: ShieldCheck, exact: false },
 ];
 
 export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
+      await fetch('/api/admin/session', { method: 'DELETE' });
       const supabase = createClient();
       await supabase.auth.signOut();
-      router.push('/admin/login');
-      router.refresh();
+      window.location.assign('/admin/login');
     } finally {
       setSigningOut(false);
     }

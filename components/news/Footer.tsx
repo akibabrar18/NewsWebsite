@@ -59,18 +59,18 @@ export function Footer({ categories, lang }: FooterProps) {
             <ul className="mt-4 space-y-2 text-sm text-[var(--tt-primary)]">
               <li>
                 <Link
-                  href="/search"
+                  href={`/latest?lang=${lang}`}
                   className="inline-flex min-h-[36px] items-center transition-colors duration-150 hover:text-[var(--tt-accent-text)]"
                 >
-                  {lang === 'bn' ? 'আর্কাইভ ও অনুসন্ধান' : 'Archive & Search'}
+                  {lang === 'bn' ? 'সর্বশেষ সংবাদ' : 'Latest News'}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/admin"
+                  href={`/search?lang=${lang}`}
                   className="inline-flex min-h-[36px] items-center transition-colors duration-150 hover:text-[var(--tt-accent-text)]"
                 >
-                  {lang === 'bn' ? 'সম্পাদকীয় প্যানেল' : 'Editorial CMS Login'}
+                  {lang === 'bn' ? 'আর্কাইভ ও অনুসন্ধান' : 'Archive & Search'}
                 </Link>
               </li>
               <li className="pt-2 text-xs text-[var(--tt-text-muted)]">
