@@ -515,21 +515,21 @@ export async function searchArticles(
 
   const matched = clean
     ? all.filter((raw) => {
-        const bn = localizeArticle(raw, 'bn');
-        const en = localizeArticle(raw, 'en');
-        const haystack = [
-          bn.title,
-          bn.excerpt,
-          bn.shoulder || '',
-          en.title,
-          en.excerpt,
-          en.shoulder || '',
-          ...(raw.tags || []),
-        ]
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(clean);
-      })
+      const bn = localizeArticle(raw, 'bn');
+      const en = localizeArticle(raw, 'en');
+      const haystack = [
+        bn.title,
+        bn.excerpt,
+        bn.shoulder || '',
+        en.title,
+        en.excerpt,
+        en.shoulder || '',
+        ...(raw.tags || []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(clean);
+    })
     : all;
 
   const from = (page - 1) * pageSize;
