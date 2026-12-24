@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-serif-editorial: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, "Times New Roman", serif;
+  --font-bengali: var(--font-noto-serif-bengali), var(--font-noto-serif), Georgia, serif;
+  --font-ui: var(--font-plus-jakarta-sans), var(--font-noto-serif-bengali), system-ui, sans-serif;
+
+  --color-paper: #faf9f6;
+  --color-paper-dark: #0f1115;
+  --color-ink: #141414;
+  --color-ink-dark: #f3f4f6;
+  --color-crimson: #dc2626;
+  --color-crimson-dark: #b91c1c;
+}
+
+:root {
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --text-primary: #141414;
+  --text-muted: #525252;
+  --border-hairline: #e5e5e5;
+}
+
+.dark {
+  --bg-canvas: #0f1115;
+  --bg-surface: #161920;
+  --text-primary: #f3f4f6;
+  --text-muted: #a3a3a3;
+  --border-hairline: #262a33;
+}
+
+html {
+  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent Bangla matra/vowel-sign clipping on headlines and tight UI */
+.font-editorial {
+  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+}
+
+.font-bangla {
+  font-family: var(--font-noto-serif-bengali), var(--font-noto-serif), Georgia, serif;
+}
+
+.font-ui-meta {
+  font-family: var(--font-plus-jakarta-sans), var(--font-noto-serif-bengali), system-ui, sans-serif;
+}
+
+.bn-headline {
+  line-height: 1.45;
+  padding-top: 0.08em;
+  padding-bottom: 0.08em;
+}
+
+.bn-body {
+  line-height: 1.85;
+}
+
+/* Breaking news ticker smooth marquee */
+@keyframes breaking-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-breaking-marquee {
+  display: flex;
+  width: max-content;
+  animation: breaking-marquee 42s linear infinite;
+}
+
+.animate-breaking-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* TipTap rich text editor styling */
+.ProseMirror {
+  outline: none;
+  min-height: 360px;
+  font-family: var(--font-noto-serif), var(--font-noto-serif-bengali), Georgia, serif;
+  line-height: 1.85;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: #9ca3af;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Custom thin scrollbars */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: rgba(115, 115, 115, 0.35);
+  border-radius: 9999px;
+}
