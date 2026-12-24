@@ -160,32 +160,33 @@ export function Header({
   };
 
   return (
-    <header className="relative z-40 w-full border-b border-[var(--tt-border)] bg-[var(--tt-surface)]">
-      {/* Top Utility Bar */}
-      <div className="border-b border-[var(--tt-border)] bg-[var(--tt-surface-muted)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
-          <LiveDhakaClock lang={lang} />
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-[var(--tt-border)] bg-[var(--tt-surface)]/95 shadow-xs backdrop-blur-sm">
+        {/* Top Utility Bar */}
+        <div className="border-b border-[var(--tt-border)] bg-[var(--tt-surface-muted)]">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
+            <LiveDhakaClock lang={lang} />
 
-          <div className="flex items-center gap-2">
-            <Suspense fallback={<div className="h-[44px] w-[144px]" />}>
-              <LanguageSwitcher currentLang={lang} />
-            </Suspense>
+            <div className="flex items-center gap-2">
+              <Suspense fallback={<div className="h-[44px] w-[144px]" />}>
+                <LanguageSwitcher currentLang={lang} />
+              </Suspense>
 
-            <DarkModeToggle />
+              <DarkModeToggle />
 
-            <Link
-              href="/admin"
-              className="tt-btn tt-btn-secondary hidden sm:inline-flex"
-            >
-              <ShieldCheck className="h-4 w-4 shrink-0" />
-              <span>{ui.adminPortal}</span>
-            </Link>
+              <Link
+                href="/admin"
+                className="tt-btn tt-btn-secondary hidden sm:inline-flex"
+              >
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>{ui.adminPortal}</span>
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Masthead Row: Logo + Aligned Desktop Search Bar + Mobile Controls */}
-      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+        {/* Masthead Row: Logo + Aligned Desktop Search Bar + Mobile Controls */}
+        <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           {/* Mobile Menu Trigger (44x44) */}
           <button
@@ -281,16 +282,17 @@ export function Header({
         )}
       </div>
 
-      {/* Sticky Navigation Bar — Dropdown kept OUTSIDE overflow container to prevent clipping */}
+      {/* Primary Navigation Bar — Dropdown kept OUTSIDE overflow container to prevent clipping */}
       <nav
         aria-label="Primary sections"
-        className="sticky top-0 z-40 border-t border-[var(--tt-border)] bg-[#050D1D] text-white"
+        className="border-t border-[var(--tt-border)] bg-[#050D1D] text-white"
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
           {/* Primary horizontal links */}
           <div className="scrollbar-thin flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1">
             <Link
               href="/"
+              prefetch={true}
               className={`inline-flex min-h-[44px] shrink-0 items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 !activeCategorySlug
                   ? 'bg-[#D62027] text-white'
@@ -306,6 +308,7 @@ export function Header({
                 <Link
                   key={cat.id}
                   href={`/category/${cat.slug}`}
+                  prefetch={true}
                   className={`inline-flex min-h-[44px] shrink-0 items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
                       ? 'bg-[#D62027] text-white'
@@ -408,9 +411,11 @@ export function Header({
         </div>
       </nav>
 
-      {/* Breaking News Ticker (follows light/dark theme) */}
+      </header>
+
+      {/* Breaking News Ticker (scrolls cleanly beneath the sticky header) */}
       {breakingArticles.length > 0 && (
-        <div className="border-t border-[var(--tt-border)] bg-[var(--tt-surface-muted)] text-[var(--tt-text)]">
+        <div className="border-b border-[var(--tt-border)] bg-[var(--tt-surface-muted)] text-[var(--tt-text)]">
           <div className="mx-auto flex max-w-7xl items-center overflow-hidden">
             <div className="z-10 flex shrink-0 items-center gap-1.5 bg-[#D62027] px-3 py-2 text-xs font-bold uppercase tracking-wider text-white sm:px-4">
               <Radio className="h-3.5 w-3.5" />
@@ -496,6 +501,6 @@ export function Header({
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

@@ -333,6 +333,59 @@ export async function getBreakingArticles(
   return fetchBreakingArticlesCached(lang);
 }
 
+const fetchCategoryPageDataCached = unstable_cache(
+  async (
+    slug: string,
+    lang: LanguageFilter,
+    page: number,
+    pageSize: number
+  ): Promise<{
+    category: Category | null;
+    articles: ArticleWithCategory[];
+    total: number;
+  }> => {
+    const supabase = createPublicClient();
+    if (!supabase) {
+      return { category: null, articles: [], total: 0 };
+    }
+
+    const { data: category } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    if (!category) {
+      return { category: null, articles: [], total: 0 };
+    }
+
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    let query = supabase
+      .from('articles')
+      .select(ARTICLE_CARD_SELECT, { count: 'exact' })
+      .eq('status', 'published')
+      .eq('category_id', category.id)
+      .order('published_at', { ascending: false })
+      .range(from, to);
+
+    if (lang !== 'all') {
+      query = query.eq('language', lang);
+    }
+
+    const { data, count } = await query;
+
+    return {
+      category: category as Category,
+      articles: ((data as unknown) as ArticleWithCategory[]) ?? [],
+      total: count ?? 0,
+    };
+  },
+  ['public-category-page'],
+  { revalidate: 60 }
+);
+
 export async function getCategoryPageData(
   slug: string,
   lang: LanguageFilter,
@@ -346,43 +399,7 @@ export async function getCategoryPageData(
   if (!isSupabaseConfigured()) {
     return { category: null, articles: [], total: 0 };
   }
-  const supabase = createPublicClient();
-  if (!supabase) {
-    return { category: null, articles: [], total: 0 };
-  }
-
-  const { data: category } = await supabase
-    .from('categories')
-    .select('*')
-    .eq('slug', slug)
-    .maybeSingle();
-
-  if (!category) {
-    return { category: null, articles: [], total: 0 };
-  }
-
-  const from = (page - 1) * pageSize;
-  const to = from + pageSize - 1;
-
-  let query = supabase
-    .from('articles')
-    .select(ARTICLE_CARD_SELECT, { count: 'exact' })
-    .eq('status', 'published')
-    .eq('category_id', category.id)
-    .order('published_at', { ascending: false })
-    .range(from, to);
-
-  if (lang !== 'all') {
-    query = query.eq('language', lang);
-  }
-
-  const { data, count } = await query;
-
-  return {
-    category: category as Category,
-    articles: ((data as unknown) as ArticleWithCategory[]) ?? [],
-    total: count ?? 0,
-  };
+  return fetchCategoryPageDataCached(slug, lang, page, pageSize);
 }
 
 export async function searchArticles(

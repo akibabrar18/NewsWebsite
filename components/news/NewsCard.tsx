@@ -30,7 +30,7 @@ export function NewsCard({
   if (variant === 'lead') {
     return (
       <article className="group border-b border-[var(--tt-border)] pb-6">
-        <Link href={`/news/${article.slug}`} className="block">
+        <Link href={`/news/${article.slug}`} prefetch={true} className="block">
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm bg-[var(--tt-surface-muted)]">
             <Image
               src={imgSrc}
