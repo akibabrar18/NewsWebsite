@@ -13,27 +13,29 @@ export function Footer({ categories, lang }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t-4 border-[#D62027] bg-[#050D1D] text-white">
+    <footer className="mt-16 border-t-4 border-[#D62027] bg-[var(--tt-surface-muted)] text-[var(--tt-text)] dark:bg-[#050D1D] dark:text-[#F4F5F7]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-          {/* Masthead & About (dark-background logo with off-white lettering + red flag) */}
+          {/* Masthead & About (auto switches navy-black logo in light mode, off-white + red flag in dark mode) */}
           <div className="md:col-span-5">
             <Link
               href="/"
               aria-label="The Telecast Home"
-              className="inline-flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="inline-flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tt-ring)]"
             >
-              <BrandLogo surface="dark" variant="full" />
+              <BrandLogo surface="auto" variant="full" />
             </Link>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/80">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--tt-text-muted)]">
               {ui.footerAbout}
             </p>
-            <p className="mt-3 text-xs text-white/65">{ui.editorDesk}</p>
+            <p className="mt-3 text-xs text-[var(--tt-text-muted)]">
+              {ui.editorDesk}
+            </p>
           </div>
 
           {/* Category Sitemap */}
           <div className="md:col-span-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-white/65">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-[var(--tt-text-muted)]">
               {lang === 'bn' ? 'বিভাগসমূহ' : 'Sections'}
             </h3>
             <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
@@ -41,7 +43,7 @@ export function Footer({ categories, lang }: FooterProps) {
                 <Link
                   key={cat.id}
                   href={`/category/${cat.slug}`}
-                  className="inline-flex min-h-[36px] items-center text-white/85 transition-colors duration-150 hover:text-[#F25C62]"
+                  className="inline-flex min-h-[36px] items-center text-[var(--tt-primary)] transition-colors duration-150 hover:text-[var(--tt-accent-text)]"
                 >
                   {getCategoryName(cat, lang)}
                 </Link>
@@ -51,14 +53,14 @@ export function Footer({ categories, lang }: FooterProps) {
 
           {/* Newsroom & Contact */}
           <div className="md:col-span-3">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-white/65">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-[var(--tt-text-muted)]">
               {lang === 'bn' ? 'বার্তা কক্ষ' : 'Newsroom'}
             </h3>
-            <ul className="mt-4 space-y-2 text-sm text-white/85">
+            <ul className="mt-4 space-y-2 text-sm text-[var(--tt-primary)]">
               <li>
                 <Link
                   href="/search"
-                  className="inline-flex min-h-[36px] items-center transition-colors duration-150 hover:text-[#F25C62]"
+                  className="inline-flex min-h-[36px] items-center transition-colors duration-150 hover:text-[var(--tt-accent-text)]"
                 >
                   {lang === 'bn' ? 'আর্কাইভ ও অনুসন্ধান' : 'Archive & Search'}
                 </Link>
@@ -66,22 +68,22 @@ export function Footer({ categories, lang }: FooterProps) {
               <li>
                 <Link
                   href="/admin"
-                  className="inline-flex min-h-[36px] items-center transition-colors duration-150 hover:text-[#F25C62]"
+                  className="inline-flex min-h-[36px] items-center transition-colors duration-150 hover:text-[var(--tt-accent-text)]"
                 >
                   {lang === 'bn' ? 'সম্পাদকীয় প্যানেল' : 'Editorial CMS Login'}
                 </Link>
               </li>
-              <li className="pt-2 text-xs text-white/70">
+              <li className="pt-2 text-xs text-[var(--tt-text-muted)]">
                 Email: newsroom@thetelecast.com
               </li>
-              <li className="text-xs text-white/70">
+              <li className="text-xs text-[var(--tt-text-muted)]">
                 Phone: +880 2-5500-0000
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-xs text-white/65 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[var(--tt-border)] pt-6 text-xs text-[var(--tt-text-muted)] sm:flex-row">
           <p>
             © {year} {ui.brandName} — {ui.tagline}. {ui.copyright}
           </p>

@@ -408,9 +408,9 @@ export function Header({
         </div>
       </nav>
 
-      {/* Breaking News Ticker */}
+      {/* Breaking News Ticker (follows light/dark theme) */}
       {breakingArticles.length > 0 && (
-        <div className="border-t border-white/10 bg-[#0A162C] text-white">
+        <div className="border-t border-[var(--tt-border)] bg-[var(--tt-surface-muted)] text-[var(--tt-text)]">
           <div className="mx-auto flex max-w-7xl items-center overflow-hidden">
             <div className="z-10 flex shrink-0 items-center gap-1.5 bg-[#D62027] px-3 py-2 text-xs font-bold uppercase tracking-wider text-white sm:px-4">
               <Radio className="h-3.5 w-3.5" />
@@ -423,7 +423,7 @@ export function Header({
                   <Link
                     key={`${item.id}-${idx}`}
                     href={`/news/${item.slug}`}
-                    className="inline-flex items-center gap-2.5 text-sm text-white/95 transition-colors duration-150 hover:text-white hover:underline"
+                    className="inline-flex items-center gap-2.5 text-sm text-[var(--tt-text)] transition-colors duration-150 hover:text-[var(--tt-accent-text)] hover:underline"
                   >
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D62027]" />
                     <span className="bn-headline">{item.title}</span>
