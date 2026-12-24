@@ -9,7 +9,8 @@ import {
   getCategories,
   getCategoryPageData,
 } from '@/lib/queries';
-import { getCategoryName, getUIStrings, resolveServerLanguage } from '@/lib/i18n';
+import { getCategoryName, getUIStrings } from '@/lib/i18n';
+import { resolveServerLanguage } from '@/lib/i18n-server';
 
 export const dynamic = 'force-dynamic';
 

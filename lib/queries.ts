@@ -65,8 +65,43 @@ export async function getHomePageData(lang: LanguageFilter): Promise<HomePageDat
     };
   }
 
-  const applyLang = <T extends { eq: (col: string, val: string) => T }>(q: T): T =>
-    lang === 'all' ? q : q.eq('language', lang);
+  let breakingQuery = supabase
+    .from('articles')
+    .select(ARTICLE_SELECT)
+    .eq('status', 'published')
+    .eq('is_breaking', true)
+    .order('published_at', { ascending: false })
+    .limit(10);
+
+  let latestQuery = supabase
+    .from('articles')
+    .select(ARTICLE_SELECT)
+    .eq('status', 'published')
+    .order('published_at', { ascending: false })
+    .limit(40);
+
+  let mostReadQuery = supabase
+    .from('articles')
+    .select(ARTICLE_SELECT)
+    .eq('status', 'published')
+    .order('view_count', { ascending: false })
+    .limit(12);
+
+  let videoQuery = supabase
+    .from('articles')
+    .select(ARTICLE_SELECT)
+    .eq('status', 'published')
+    .not('video_url', 'is', null)
+    .neq('video_url', '')
+    .order('published_at', { ascending: false })
+    .limit(6);
+
+  if (lang !== 'all') {
+    breakingQuery = breakingQuery.eq('language', lang);
+    latestQuery = latestQuery.eq('language', lang);
+    mostReadQuery = mostReadQuery.eq('language', lang);
+    videoQuery = videoQuery.eq('language', lang);
+  }
 
   const [categoriesRes, breakingRes, latestRes, mostReadRes, videoRes] =
     await Promise.all([
@@ -74,41 +109,10 @@ export async function getHomePageData(lang: LanguageFilter): Promise<HomePageDat
         .from('categories')
         .select('*')
         .order('display_order', { ascending: true }),
-      applyLang(
-        supabase
-          .from('articles')
-          .select(ARTICLE_SELECT)
-          .eq('status', 'published')
-          .eq('is_breaking', true)
-      )
-        .order('published_at', { ascending: false })
-        .limit(10),
-      applyLang(
-        supabase
-          .from('articles')
-          .select(ARTICLE_SELECT)
-          .eq('status', 'published')
-      )
-        .order('published_at', { ascending: false })
-        .limit(40),
-      applyLang(
-        supabase
-          .from('articles')
-          .select(ARTICLE_SELECT)
-          .eq('status', 'published')
-      )
-        .order('view_count', { ascending: false })
-        .limit(12),
-      applyLang(
-        supabase
-          .from('articles')
-          .select(ARTICLE_SELECT)
-          .eq('status', 'published')
-          .not('video_url', 'is', null)
-          .neq('video_url', '')
-      )
-        .order('published_at', { ascending: false })
-        .limit(6),
+      breakingQuery,
+      latestQuery,
+      mostReadQuery,
+      videoQuery,
     ]);
 
   const categories = (categoriesRes.data as Category[]) ?? [];

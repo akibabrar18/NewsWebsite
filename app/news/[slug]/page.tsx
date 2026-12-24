@@ -13,7 +13,8 @@ import {
   getLatestArticles,
   getRelatedArticles,
 } from '@/lib/queries';
-import { getCategoryName, getUIStrings, resolveServerLanguage } from '@/lib/i18n';
+import { getCategoryName, getUIStrings } from '@/lib/i18n';
+import { resolveServerLanguage } from '@/lib/i18n-server';
 import {
   estimateReadingTime,
   formatPublishDate,

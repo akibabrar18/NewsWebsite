@@ -5,7 +5,8 @@ import { LatestMostReadSidebar } from '@/components/news/LatestMostReadSidebar';
 import { CategorySections } from '@/components/news/CategorySections';
 import { SetupRequiredNotice } from '@/components/news/SetupRequiredNotice';
 import { getHomePageData } from '@/lib/queries';
-import { getUIStrings, resolveServerLanguage } from '@/lib/i18n';
+import { getUIStrings } from '@/lib/i18n';
+import { resolveServerLanguage } from '@/lib/i18n-server';
 
 export const dynamic = 'force-dynamic';
 
