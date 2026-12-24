@@ -197,20 +197,14 @@ export function CategorySections({
                 </div>
               )}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-                {rest.length > 0 ? (
-                  rest.slice(0, 4).map((article) => (
-                    <NewsCard
-                      key={article.id}
-                      article={article}
-                      lang={lang}
-                      variant="grid"
-                    />
-                  ))
-                ) : (
-                  <div className="sm:col-span-2 rounded-md border border-[var(--tt-border)] bg-[var(--tt-surface-muted)] p-5 text-sm text-[var(--tt-text-muted)]">
-                    {lead?.excerpt}
-                  </div>
-                )}
+                {rest.slice(0, 4).map((article) => (
+                  <NewsCard
+                    key={article.id}
+                    article={article}
+                    lang={lang}
+                    variant="grid"
+                  />
+                ))}
               </div>
             </div>
           </section>
