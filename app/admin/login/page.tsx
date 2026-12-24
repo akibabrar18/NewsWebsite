@@ -2,13 +2,12 @@
 
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 function LoginFormInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') || '/admin';
   const authError = searchParams.get('error');
@@ -31,18 +30,38 @@ function LoginFormInner() {
 
     try {
       const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { data: authData, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
       if (signInError) {
         setError(signInError.message);
         return;
       }
 
-      router.push(nextPath);
-      router.refresh();
+      if (authData.user) {
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', authData.user.id)
+          .maybeSingle();
+
+        if (profileError) {
+          setError(`Profile check failed: ${profileError.message}`);
+          return;
+        }
+
+        if (!profile || (profile.role !== 'admin' && profile.role !== 'editor')) {
+          setError(
+            'Your account does not have Admin or Editor access in public.profiles.'
+          );
+          return;
+        }
+      }
+
+      window.location.assign(nextPath);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to sign in right now.'

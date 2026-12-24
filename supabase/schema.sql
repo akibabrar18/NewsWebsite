@@ -258,3 +258,17 @@ create policy "Admins can delete news images"
   for delete
   to authenticated
   using (bucket_id = 'news-images' and public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 6. TABLE-LEVEL GRANTS (Required alongside RLS policies)
+-- ----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select on public.categories to anon, authenticated;
+grant insert, update, delete on public.categories to authenticated;
+
+grant select on public.articles to anon, authenticated;
+grant insert, update, delete on public.articles to authenticated;
+
+grant select on public.profiles to authenticated;
+
